@@ -1,915 +1,1857 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Territoria Upstream Mobile | Nova Territoria</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Territoria Energy</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#071018;--p:#0b1722;--p2:#0e1c28;--line:#1f3545;--txt:#eaf4f8;--mut:#7f9aaa;--c:#24d6d0;--g:#31d67b;--a:#f4b544;--r:#ff5e68}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);font-family:Inter,Arial,sans-serif;overflow:hidden}
+button,input,select{font:inherit}
+.app{height:100%;display:grid;grid-template-rows:64px 1fr 28px}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:#071018}
+.brand{font-weight:900;letter-spacing:.12em;display:flex;align-items:center;gap:10px}
+.brand-logo{width:44px;height:44px;flex:0 0 44px}
+.brand-logo svg{width:100%;height:100%;display:block}
+.hero-logo{width:180px;height:180px;margin:0 auto 10px}
+.hero-logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 24px rgba(0,0,0,.55))}
+.brand b{color:var(--c)}
+.status{font-size:11px;color:#bffbd8;border:1px solid var(--line);padding:8px 12px;border-radius:8px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);margin-right:7px}
+.home{display:grid;place-items:stretch;padding:12px;background:radial-gradient(circle at 50% 25%,rgba(36,214,208,.12),transparent 40%),var(--bg)}
+.hub{width:100%;height:100%;padding:24px 32px;border:1px solid #24465a;border-radius:20px;background:linear-gradient(160deg,#0e1c28,#08121b);box-shadow:0 25px 70px #0008;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.hub h1{font-size:42px;letter-spacing:.12em;margin:0}
+.hub h1 b{color:var(--c)}
+.hub p{color:var(--mut);letter-spacing:.16em;font-size:12px}
 
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+.basin-selector{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;max-width:1280px;width:100%;margin:24px auto 0}
+.basin-card{display:flex;flex-direction:column;justify-content:space-between;padding:20px 18px;text-align:left;border:1px solid #25485c;border-radius:16px;background:linear-gradient(160deg,#0f2230,#091520);color:var(--txt);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.basin-card:hover{border-color:var(--c);background:#122c3c;transform:translateY(-2px)}
+.basin-card .b-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.basin-card .b-tag{font-size:8.5px;font-weight:800;letter-spacing:.1em;padding:4px 7px;border-radius:6px;background:#081822;border:1px solid #234659;color:var(--c);white-space:nowrap}
+.basin-card b{display:block;font-size:17px;letter-spacing:.06em;margin-top:14px;color:#fff}
+.basin-card small{display:block;color:var(--mut);font-size:11px;margin-top:6px;line-height:1.45}
+.basin-card .b-foot{margin-top:16px;padding-top:10px;border-top:1px solid #1f3545;font-size:10px;font-weight:700;color:var(--c);display:flex;justify-content:space-between;align-items:center}
 
-  <style>
-    :root {
-      --bg-dark: #090d16;
-      --panel-bg: rgba(15, 23, 42, 0.95);
-      --border-color: rgba(56, 189, 248, 0.25);
-      --accent-cyan: #38bdf8;
-      --accent-amber: #f59e0b;
-      --accent-emerald: #10b981;
-      --accent-red: #ef4444;
-      --accent-purple: #a855f7;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-    }
+.basin-view{display:none;flex-direction:column;align-items:center;width:100%;max-width:1280px;margin:0 auto}
+.basin-view.active{display:flex}
+.basin-topbar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;margin-bottom:18px;border:1px solid #25485c;border-radius:12px;background:#091823}
+.basin-topbar-left{display:flex;align-items:center;gap:12px;text-align:left}
+.basin-topbar-left b{display:block;font-size:16px;letter-spacing:.08em;color:var(--c)}
+.basin-topbar-left small{display:block;font-size:10px;color:var(--mut);letter-spacing:.1em}
+.back-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--p2);color:var(--txt);font-size:10px;font-weight:800;letter-spacing:.08em;cursor:pointer}
+.back-btn:hover{border-color:var(--c);color:var(--c)}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+.launch{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch;gap:12px}
+.launch.cuyana-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.launch.rn-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.launch button{display:flex;flex-direction:column;justify-content:flex-start;height:100%;min-height:118px;min-width:0;padding:18px 14px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--p);color:var(--txt);cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.launch button:hover{border-color:var(--c);background:#112a39;transform:translateY(-1px)}
+.btn-top{display:flex;align-items:center;gap:8px;min-width:0}
+.btn-ico{width:28px;height:28px;flex:0 0 28px;border-radius:8px;display:grid;place-items:center;background:#091c27;border:1px solid #234659;color:var(--c)}
+.btn-ico svg{width:16px;height:16px;display:block}
+.launch b{display:block;font-size:12px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.launch small{display:block;color:var(--mut);font-size:10.5px;margin-top:8px;line-height:1.35}
 
-    html, body {
-      height: 100%;
-      width: 100%;
-      overflow: hidden;
-      font-family: 'Inter', sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-    }
+footer{display:flex;justify-content:space-between;align-items:center;padding:0 14px;border-top:1px solid var(--line);font-size:9px;color:var(--mut)}
+.modal{position:fixed;inset:0;background:#03090edd;backdrop-filter:blur(6px);display:none;padding:14px;z-index:2000}
+.modal.open{display:grid}
+#satPopup{z-index:2500;place-items:center}
+.sat-dialog{width:min(1120px,100%);max-height:94vh;display:grid;grid-template-rows:50px 1fr;border:1px solid var(--c);border-radius:14px;overflow:hidden;background:var(--p);box-shadow:0 24px 70px #000c}
+.sat-body{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+#satMap{width:100%;height:430px;border:1px solid var(--line);border-radius:10px;background:#08141f}
+.sat-switch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.sat-switch button{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:#091823;color:var(--mut);font-size:10px;font-weight:700;cursor:pointer}
+.sat-switch button.active,.sat-switch button:hover{color:var(--c);border-color:var(--c)}
+.wx-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wx-box{padding:10px 12px;border:1px solid #27566b;border-radius:10px;background:#071923;min-width:0}
+.wx-box span{display:block;color:var(--mut);font-size:8.5px;letter-spacing:.08em}
+.wx-box strong{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:13px;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wx-box strong.c{color:var(--c)}
+.wx-box strong.a{color:var(--a)}
+.wx-box strong.g{color:var(--g)}
+.wx-box small{display:block;margin-top:4px;font-size:9px;color:var(--mut);line-height:1.35}
+.wind-arrow{display:inline-block;font-size:14px;line-height:1;color:var(--c);transition:transform .2s}
 
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      width: 100%;
-      position: relative;
-    }
-
-    /* HEADER MÓVIL COMPACTO */
-    header {
-      background: #0b111e;
-      border-bottom: 1px solid var(--border-color);
-      padding: 8px 12px;
-      z-index: 1000;
-      flex-shrink: 0;
-    }
-
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-badge {
-      background: linear-gradient(135deg, #0284c7, #0ea5e9);
-      color: #fff;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 4px 7px;
-      border-radius: 5px;
-    }
-
-    .brand-title {
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
-    .brand-title span {
-      color: var(--accent-amber);
-    }
-
-    .demo-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      padding: 2px 6px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-    }
-
-    /* SELECTOR DE SECTORES SCROLLABLE */
-    .sector-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-    .sector-bar::-webkit-scrollbar { display: none; }
-
-    .sector-btn {
-      flex: 0 0 auto;
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: var(--text-main);
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-weight: 500;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .sector-btn.active {
-      background: rgba(14, 165, 233, 0.22);
-      border-color: var(--accent-cyan);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    /* MAPA PRINCIPAL */
-    .map-stage {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-    }
-
-    #map {
-      height: 100%;
-      width: 100%;
-      background: var(--bg-dark);
-    }
-
-    /* TIRA DE KPIs DESLIZABLE SOBRE EL MAPA */
-    .kpi-carousel {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      z-index: 800;
-    }
-    .kpi-carousel::-webkit-scrollbar { display: none; }
-
-    .kpi-card {
-      flex: 0 0 132px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-
-    .kpi-label {
-      font-size: 9.5px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .kpi-value {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #fff;
-      margin-top: 2px;
-    }
-
-    .kpi-sub {
-      font-size: 10px;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .up { color: var(--accent-emerald); }
-    .warn { color: var(--accent-amber); }
-
-    /* BOTONES FLOTANTES TÁCTILES (CAPAS / FICHA / ALERTAS) */
-    .fab-stack {
-      position: absolute;
-      right: 12px;
-      bottom: 84px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      z-index: 850;
-    }
-
-    .fab-btn {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-color);
-      color: #fff;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
-      cursor: pointer;
-    }
-
-    .fab-btn.active {
-      border-color: var(--accent-cyan);
-      background: rgba(14, 165, 233, 0.3);
-    }
-
-    /* PANEL FLOTANTE DE CAPAS */
-    .layers-drawer {
-      position: absolute;
-      left: 12px;
-      bottom: 84px;
-      width: 235px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 12px;
-      z-index: 860;
-      display: none;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-    }
-
-    .layers-drawer.open {
-      display: block;
-    }
-
-    .drawer-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--accent-cyan);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .layer-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 0;
-      font-size: 12.5px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-    }
-    .layer-row:last-child { border-bottom: none; }
-
-    .layer-row input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent-cyan);
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-      margin-right: 7px;
-    }
-
-    /* BOTTOM SHEET DESLIZABLE / PLEGABLE */
-    .bottom-sheet {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: var(--panel-bg);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border-color);
-      border-radius: 16px 16px 0 0;
-      z-index: 900;
-      max-height: 76dvh;
-      display: flex;
-      flex-direction: column;
-      transform: translateY(calc(100% - 68px));
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
-    }
-
-    .bottom-sheet.expanded {
-      transform: translateY(0);
-    }
-
-    .sheet-handle-bar {
-      padding: 8px 14px 10px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      flex-shrink: 0;
-    }
-
-    .pill-grip {
-      width: 38px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.45);
-      margin-bottom: 8px;
-    }
-
-    .sheet-peek-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .peek-well-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .peek-well-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .peek-rate {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent-emerald);
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 4px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .sheet-tabs {
-      display: flex;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      flex-shrink: 0;
-    }
-
-    .sheet-tab {
-      flex: 1;
-      padding: 10px 6px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      cursor: pointer;
-    }
-
-    .sheet-tab.active {
-      color: var(--accent-cyan);
-      border-bottom-color: var(--accent-cyan);
-    }
-
-    .sheet-body {
-      padding: 14px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .tab-pane {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .tab-pane.active {
-      display: flex;
-    }
-
-    .status-badge {
-      display: inline-block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      padding: 3px 7px;
-      border-radius: 4px;
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      margin-bottom: 4px;
-    }
-
-    .spec-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .spec-box {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      border-radius: 7px;
-      padding: 8px 10px;
-    }
-
-    .spec-k {
-      font-size: 10px;
-      color: var(--text-muted);
-    }
-
-    .spec-v {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
-      font-weight: 600;
-      margin-top: 2px;
-      color: #f8fafc;
-    }
-
-    .chart-box {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      border-radius: 8px;
-      padding: 10px 12px;
-    }
-
-    .bars-container {
-      height: 92px;
-      display: flex;
-      align-items: flex-end;
-      gap: 7px;
-      padding-top: 14px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-    }
-
-    .bar-col {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .bar-fill {
-      width: 100%;
-      background: linear-gradient(180deg, #38bdf8, #0284c7);
-      border-radius: 3px 3px 0 0;
-    }
-
-    .bar-lbl {
-      font-size: 9.5px;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--text-muted);
-    }
-
-    .alert-item {
-      background: rgba(239, 68, 68, 0.12);
-      border-left: 3px solid var(--accent-red);
-      border-radius: 6px;
-      padding: 9px 11px;
-      font-size: 12px;
-      line-height: 1.35;
-    }
-
-    .alert-item.amber {
-      background: rgba(245, 158, 11, 0.12);
-      border-left-color: var(--accent-amber);
-    }
-
-    .alert-time {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-    }
-  </style>
+.window{width:100%;height:100%;display:grid;grid-template-rows:52px 1fr;border:1px solid #284b60;border-radius:14px;overflow:hidden;background:var(--p)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);background:#08141f}
+.head h2{font-size:13px;color:var(--c);letter-spacing:.1em;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.close{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:7px;background:var(--p2);color:var(--mut);padding:7px 10px;font-size:10px;white-space:nowrap;cursor:pointer}
+.close svg{width:12px;height:12px;flex:0 0 12px}
+.close:hover{color:#fff;border-color:var(--r)}
+.body{min-height:0;display:grid;grid-template-columns:1fr 450px;gap:10px;padding:10px}
+.body.stats-mode{grid-template-columns:1fr}
+.body.stats-mode .map{display:none}
+.map{height:100%;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#09141d}
+.side{min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;padding-right:2px}
+.card{border:1px solid var(--line);border-radius:12px;background:linear-gradient(160deg,var(--p2),var(--p));flex-shrink:0}
+.ch{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;border-bottom:1px solid var(--line)}
+.ch h3{font-size:10px;letter-spacing:.13em;color:#a8c0ce;margin:0}
+.ch span{font-size:9px;color:var(--mut)}
+.cb{padding:12px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filters input,.filters select{width:100%;height:42px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:#08141f;color:var(--txt)}
+.banner{padding:11px;border:1px solid #295368;background:#0b1e2b;border-radius:10px;margin-bottom:10px}
+.banner b{display:block;font-size:17px;color:#fff;overflow-wrap:anywhere}
+.banner small{display:block;margin-top:4px;color:var(--a);font-size:9px;letter-spacing:.08em;overflow-wrap:anywhere}
+.kv,.duct-grid{display:grid;grid-template-columns:1fr;gap:0}
+.row{padding:6px 0;border-bottom:1px solid #2f4b5b88;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-width:0}
+.row span{font-size:10px;color:var(--mut);flex:0 0 auto}
+.row b{font-size:10px;text-align:right;min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.metric{padding:10px;border:1px solid var(--line);border-radius:9px;background:#091823;min-width:0}
+.metric span{display:block;color:var(--mut);font-size:8px;letter-spacing:.08em}
+.metric strong{display:block;margin-top:6px;color:var(--txt);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.metric strong.c{color:var(--c)}
+.metric strong.a{color:var(--a)}
+.metric small{display:block;color:var(--mut);font-size:8.5px;margin-top:3px;line-height:1.35}
+.delta-up{color:var(--g)!important}
+.delta-down{color:var(--r)!important}
+.delta-flat{color:var(--mut)!important}
+.prod{margin-top:10px;padding:10px;border:1px solid #27566b;border-radius:10px;background:#071923}
+.prod-head{display:flex;justify-content:space-between;margin-bottom:9px}
+.prod-head b{font-size:10px;color:var(--c);letter-spacing:.1em}
+.prod-head span{font-size:10px;color:var(--a)}
+.prod-foot{font-size:9.5px;color:var(--mut);line-height:1.5;margin-top:8px}
+.sat-thumb{width:100%;max-height:150px;object-fit:cover;border-radius:6px;border:1px solid #295368;margin-top:8px;display:block}
+.native-cta{width:100%;margin-top:9px;height:34px;border:1px solid var(--c);border-radius:8px;background:#0b2433;color:var(--c);font-size:10px;font-weight:800;letter-spacing:.08em;cursor:pointer}
+.native-cta:hover{background:#12364a;color:#fff}
+.loading{padding:25px;text-align:center;color:var(--mut)}
+.err{color:#ffc2c6}
+.duct-grid{margin-top:6px}
+.route-box{margin:8px 0 10px;padding:9px 11px;border:1px solid #27566b;border-radius:9px;background:#071923;font-size:10px;line-height:1.5}
+.route-box div{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:2px 0}
+.route-box span{color:var(--mut);flex:0 0 auto}
+.route-box b{color:#eaf4f8;text-align:right;min-width:0;overflow-wrap:anywhere}
+.well-name{color:var(--c)!important;font-size:19px!important}
+.legend-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px;margin-bottom:10px;border:1px solid var(--line);border-radius:8px;background:#091823;font-size:9px;color:var(--mut)}
+.legend-bar button{background:none;border:0;cursor:pointer;font-size:9px;font-weight:700;padding:2px 4px;display:inline-flex;align-items:center;gap:5px}
+.dot-lg{width:8px;height:8px;border-radius:50%;display:inline-block}
+.subtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.subtabs button{min-height:38px;height:auto;border:1px solid var(--line);border-radius:8px;background:#091823;color:var(--mut);cursor:pointer;font-weight:800;font-size:9.5px;padding:6px 8px;line-height:1.15;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center}
+.subtabs button.active,.subtabs button:hover{color:var(--c);border-color:var(--c)}
+.stat-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.stat-title b{font-size:10px;color:var(--c);letter-spacing:.1em}
+.stat-title span{font-size:9px;color:var(--a)}
+.fluid-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.fluid-switch button{height:36px;border:1px solid var(--line);border-radius:7px;background:#091823;color:var(--mut);cursor:pointer;font-weight:800;font-size:10px;letter-spacing:.08em}
+.fluid-switch button.active,.fluid-switch button:hover{color:var(--c);border-color:var(--c);background:#0c2230}
+.stats-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.stats-cuencas{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.stats-cuencas button{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#091823;color:var(--mut);cursor:pointer;font-weight:800;font-size:10px}
+.stats-cuencas button.active,.stats-cuencas button:hover{color:var(--c);border-color:var(--c);background:#0c2230}
+.month-picker{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#091823;color:var(--txt);font-size:10px}
+.month-picker label{color:var(--mut);font-weight:700;letter-spacing:.05em;white-space:nowrap}
+.month-picker select{border:0;background:#091823;color:var(--c);font-weight:800;font-size:11px;outline:none;cursor:pointer;padding-right:4px}
+.chart-card{margin-top:10px;padding:10px 12px;border:1px solid #27566b;border-radius:10px;background:#071923}
+.chart-wrap{width:100%;overflow:hidden}
+.chart-svg{width:100%;min-width:0;height:150px;display:block}
+.cmp-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:10px;align-items:start}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.stats-panel{padding:11px;border:1px solid #27566b;border-radius:10px;background:#071923}
+.bar-item{margin-bottom:8px}
+.bar-item:last-child{margin-bottom:0}
+.bar-top{display:flex;justify-content:space-between;gap:8px;font-size:10px;margin-bottom:3px}
+.bar-top b{color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-top span{color:var(--c);white-space:nowrap}
+.bar-sub{font-size:9px;color:var(--mut);margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{height:7px;border-radius:999px;background:#0c2230;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--c),var(--g));border-radius:999px}
+.bar-fill.a{background:linear-gradient(90deg,var(--a),#e87d3e)}
+.bar-fill.g{background:linear-gradient(90deg,#31d67b,#24d6d0)}
+.leaflet-container{background:#071018}
+.leaflet-control-attribution{background:#071018cc!important;color:#789!important}
+.leaflet-control-attribution a{color:var(--c)!important}
+@media(max-width:1180px){.basin-selector{grid-template-columns:repeat(2,minmax(0,1fr))}.launch,.launch.cuyana-grid,.launch.rn-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.basin-selector,.launch,.launch.cuyana-grid,.launch.rn-grid{grid-template-columns:1fr}.body{grid-template-columns:1fr}.side{max-height:45vh}.body.stats-mode .side{max-height:none}.stats-grid,.cmp-grid,.wx-strip{grid-template-columns:1fr}.hub{padding:20px;height:auto;min-height:100%}.hub h1{font-size:30px}}
+</style>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- HEADER MÓVIL -->
-    <header>
-      <div class="header-top">
-        <div class="brand">
-          <div class="brand-badge">NT</div>
-          <div class="brand-title">TERRITORIA <span>UPSTREAM</span></div>
-        </div>
-        <span class="demo-tag">SIMULACIÓN</span>
-      </div>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Territoria Energy"><defs><clipPath id="badgeClip"><circle cx="110" cy="112" r="82"/></clipPath><linearGradient id="skyBand1" x1="28" y1="30" x2="192" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#194256"/><stop offset="100%" stop-color="#2a687c"/></linearGradient><linearGradient id="sunGlow" x1="110" y1="45" x2="165" y2="125" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f6c667"/><stop offset="100%" stop-color="#d4933b"/></linearGradient><linearGradient id="riverGrad" x1="90" y1="125" x2="125" y2="195" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#33c2cf"/><stop offset="100%" stop-color="#105e78"/></linearGradient><linearGradient id="ringMetal" x1="25" y1="25" x2="195" y2="195" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#58e6e0"/><stop offset="50%" stop-color="#1c4a63"/><stop offset="100%" stop-color="#24d6d0"/></linearGradient></defs><g clip-path="url(#badgeClip)"><rect x="24" y="26" width="172" height="172" fill="#0d2332"/><circle cx="110" cy="112" r="82" fill="url(#skyBand1)"/><circle cx="118" cy="108" r="64" fill="#23576b"/><circle cx="126" cy="104" r="48" fill="url(#sunGlow)" opacity=".88"/><circle cx="130" cy="102" r="31" fill="#fbe1a1" opacity=".72"/><path d="M52 84H98C103 84 106 80.5 106 76C106 71.8 102.8 68.5 98.6 68.2C97.2 61.5 91.2 56.5 84 56.5C77.5 56.5 72 60.5 69.8 66.2C68.6 65.8 67.3 65.5 66 65.5C59.4 65.5 54 70.9 54 77.5C54 79.8 54.7 82 55.8 83.8" fill="#d9eef5" stroke="#0b2230" stroke-width="2.2"/><path d="M122 128L150 76L176 112L194 94V146H122V128Z" fill="#6f6556" stroke="#0b2230" stroke-width="2.2"/><path d="M110 56C125.5 56 138 68.5 138 84C138 103.5 110 131 110 131C110 131 82 103.5 82 84C82 68.5 94.5 56 110 56Z" fill="#0b2434" stroke="#64efe9" stroke-width="2.4"/><circle cx="110" cy="84" r="11.5" fill="#eaf6fa"/><path d="M26 134C54 128 84 134 106 144L92 196H26V134Z" fill="#3b5e47" stroke="#0b2230" stroke-width="2.2"/><path d="M194 116C168 118 144 130 130 148C118 164 114 180 112 196H194V116Z" fill="#4f7755" stroke="#0b2230" stroke-width="2.2"/><path d="M104 136C116 144 96 158 104 172C110 182 102 190 94 196H122C130 186 132 174 124 162C116 150 128 140 120 134H104Z" fill="url(#riverGrad)" stroke="#0b2230" stroke-width="2"/><path d="M34 148L74 134L104 146V162L66 176L34 162V148Z" fill="#233746" stroke="#0b2230" stroke-width="2.2"/><path d="M58 152L69 114L79 150M62 136H75" stroke="#d8e8f0" stroke-width="2.5"/><path d="M46 122L89 102" stroke="#f0c265" stroke-width="3.6"/><path d="M87 96C94 97.5 98 103 96.5 111L88.5 108Z" fill="#f0c265" stroke="#0b2230" stroke-width="1.8"/></g><circle cx="110" cy="112" r="82" stroke="url(#ringMetal)" stroke-width="5"/><circle cx="110" cy="112" r="86" stroke="#24d6d0" stroke-width="1" stroke-opacity=".35"/><g transform="translate(166,44) rotate(36)"><rect x="-34" y="-8" width="22" height="16" rx="2" fill="#2c7da0" stroke="#0b2230" stroke-width="2"/><rect x="12" y="-8" width="22" height="16" rx="2" fill="#2c7da0" stroke="#0b2230" stroke-width="2"/><rect x="-9" y="-10" width="18" height="20" rx="3" fill="#dcebf2" stroke="#0b2230" stroke-width="2"/></g></svg></div>
+      <span>TERRITORIA <b>ENERGY</b></span>
+    </div>
+    <div class="status"><i class="dot"></i><span id="apiStatus">API LISTA</span></div>
+  </header>
 
-      <div class="sector-bar">
-        <button class="sector-btn active" onclick="flyToSector('vmSur', this)">VM Sur · Añelo</button>
-        <button class="sector-btn" onclick="flyToSector('vmNorte', this)">VM Norte · Malargüe</button>
-        <button class="sector-btn" onclick="flyToSector('cuyana', this)">Cuyana · Mendoza</button>
-      </div>
-    </header>
+  <main class="home">
+    <div class="hub">
+      <div id="homeSelector">
+        <div class="hero-logo"><svg viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Territoria Energy"><defs><clipPath id="badgeClip2"><circle cx="110" cy="112" r="82"/></clipPath><linearGradient id="skyBand2" x1="28" y1="30" x2="192" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#194256"/><stop offset="100%" stop-color="#2a687c"/></linearGradient><linearGradient id="sunGlow2" x1="110" y1="45" x2="165" y2="125" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#f6c667"/><stop offset="100%" stop-color="#d4933b"/></linearGradient><linearGradient id="riverGrad2" x1="90" y1="125" x2="125" y2="195" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#33c2cf"/><stop offset="100%" stop-color="#105e78"/></linearGradient><linearGradient id="ringMetal2" x1="25" y1="25" x2="195" y2="195" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#58e6e0"/><stop offset="50%" stop-color="#1c4a63"/><stop offset="100%" stop-color="#24d6d0"/></linearGradient></defs><g clip-path="url(#badgeClip2)"><rect x="24" y="26" width="172" height="172" fill="#0d2332"/><circle cx="110" cy="112" r="82" fill="url(#skyBand2)"/><circle cx="118" cy="108" r="64" fill="#23576b"/><circle cx="126" cy="104" r="48" fill="url(#sunGlow2)" opacity=".88"/><circle cx="130" cy="102" r="31" fill="#fbe1a1" opacity=".72"/><path d="M52 84H98C103 84 106 80.5 106 76C106 71.8 102.8 68.5 98.6 68.2C97.2 61.5 91.2 56.5 84 56.5C77.5 56.5 72 60.5 69.8 66.2C68.6 65.8 67.3 65.5 66 65.5C59.4 65.5 54 70.9 54 77.5C54 79.8 54.7 82 55.8 83.8" fill="#d9eef5" stroke="#0b2230" stroke-width="2.2"/><path d="M122 128L150 76L176 112L194 94V146H122V128Z" fill="#6f6556" stroke="#0b2230" stroke-width="2.2"/><path d="M110 56C125.5 56 138 68.5 138 84C138 103.5 110 131 110 131C110 131 82 103.5 82 84C82 68.5 94.5 56 110 56Z" fill="#0b2434" stroke="#64efe9" stroke-width="2.4"/><circle cx="110" cy="84" r="11.5" fill="#eaf6fa"/><path d="M26 134C54 128 84 134 106 144L92 196H26V134Z" fill="#3b5e47" stroke="#0b2230" stroke-width="2.2"/><path d="M194 116C168 118 144 130 130 148C118 164 114 180 112 196H194V116Z" fill="#4f7755" stroke="#0b2230" stroke-width="2.2"/><path d="M104 136C116 144 96 158 104 172C110 182 102 190 94 196H122C130 186 132 174 124 162C116 150 128 140 120 134H104Z" fill="url(#riverGrad2)" stroke="#0b2230" stroke-width="2"/><path d="M34 148L74 134L104 146V162L66 176L34 162V148Z" fill="#233746" stroke="#0b2230" stroke-width="2.2"/><path d="M58 152L69 114L79 150M62 136H75" stroke="#d8e8f0" stroke-width="2.5"/><path d="M46 122L89 102" stroke="#f0c265" stroke-width="3.6"/><path d="M87 96C94 97.5 98 103 96.5 111L88.5 108Z" fill="#f0c265" stroke="#0b2230" stroke-width="1.8"/></g><circle cx="110" cy="112" r="82" stroke="url(#ringMetal2)" stroke-width="5"/><circle cx="110" cy="112" r="86" stroke="#24d6d0" stroke-width="1" stroke-opacity=".35"/><g transform="translate(166,44) rotate(36)"><rect x="-34" y="-8" width="22" height="16" rx="2" fill="#2c7da0" stroke="#0b2230" stroke-width="2"/><rect x="12" y="-8" width="22" height="16" rx="2" fill="#2c7da0" stroke="#0b2230" stroke-width="2"/><rect x="-9" y="-10" width="18" height="20" rx="3" fill="#dcebf2" stroke="#0b2230" stroke-width="2"/></g></svg></div>
+        <h1>TERRITORIA <b>ENERGY</b></h1>
+        <p>SHALE &amp; CONVENTIONAL OIL &amp; GAS INTELLIGENCE PLATFORM</p>
+        <p style="margin-top:-2px;color:#c5dce6">SELECCIONÁ UNA CUENCA O JURISDICCIÓN PARA EXPLORAR INFRAESTRUCTURA Y PRODUCCIÓN</p>
 
-    <!-- ESCENARIO DE MAPA -->
-    <div class="map-stage">
-      <!-- KPIs HORIZONTALES -->
-      <div class="kpi-carousel">
-        <div class="kpi-card">
-          <div class="kpi-label">Pozos Shale</div>
-          <div class="kpi-value" id="kpi-pozos">142</div>
-          <div class="kpi-sub up">+6 en fractura</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Prod. Bloque</div>
-          <div class="kpi-value" id="kpi-prod">14.820 m³/d</div>
-          <div class="kpi-sub up">▲ 4.2% mensual</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">VIIRS Flaring</div>
-          <div class="kpi-value" id="kpi-viirs">3 Focos</div>
-          <div class="kpi-sub warn">Máx 18.4 MW</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Sismo / Rutas</div>
-          <div class="kpi-value" id="kpi-sismo">2.4 Ml</div>
-          <div class="kpi-sub warn">Zonda RP 180/RP 7</div>
-        </div>
-      </div>
-
-      <!-- MAPA LEAFLET -->
-      <div id="map"></div>
-
-      <!-- BOTÓN FLOTANTE DE CAPAS -->
-      <div class="fab-stack">
-        <button class="fab-btn" id="btn-layers" title="Capas" onclick="toggleLayersDrawer()">🗂️</button>
-        <button class="fab-btn" id="btn-center" title="Centrar sector" onclick="recenterCurrentSector()">🎯</button>
-      </div>
-
-      <!-- MENÚ DESPLEGABLE DE CAPAS -->
-      <div class="layers-drawer" id="layers-drawer">
-        <div class="drawer-title">
-          <span>Capas del Mapa</span>
-          <span style="cursor:pointer; color:#94a3b8;" onclick="toggleLayersDrawer()">✕</span>
-        </div>
-        <label class="layer-row">
-          <span><span class="dot" style="background:#38bdf8;"></span>Concesiones</span>
-          <input type="checkbox" checked onchange="toggleLayer('areas', this.checked)">
-        </label>
-        <label class="layer-row">
-          <span><span class="dot" style="background:#10b981;"></span>Pozos + Ramas</span>
-          <input type="checkbox" checked onchange="toggleLayer('pozos', this.checked)">
-        </label>
-        <label class="layer-row">
-          <span><span class="dot" style="background:#a855f7;"></span>Ductos</span>
-          <input type="checkbox" checked onchange="toggleLayer('ductos', this.checked)">
-        </label>
-        <label class="layer-row">
-          <span><span class="dot" style="background:#f59e0b;"></span>VIIRS Antorchas</span>
-          <input type="checkbox" checked onchange="toggleLayer('viirs', this.checked)">
-        </label>
-        <label class="layer-row">
-          <span><span class="dot" style="background:#ef4444;"></span>Sismos INPRES</span>
-          <input type="checkbox" checked onchange="toggleLayer('sismos', this.checked)">
-        </label>
-      </div>
-
-      <!-- BOTTOM SHEET: FICHA TÉCNICA + ALERTAS -->
-      <div class="bottom-sheet" id="bottom-sheet">
-        <div class="sheet-handle-bar" onclick="toggleSheet()">
-          <div class="pill-grip"></div>
-          <div class="sheet-peek-row">
+        <div class="basin-selector">
+          <button class="basin-card" onclick="selectBasin('NEUQUINA')">
             <div>
-              <div class="peek-well-name" id="peek-title">YPF.Nq.LCa-314(h)</div>
-              <div class="peek-well-sub" id="peek-sub">Loma Campana · Toca para abrir ficha</div>
+              <div class="b-head">
+                <span class="btn-ico" style="color:#24d6d0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="11" r="7"/><circle cx="12" cy="11" r="2.5"/><path d="M12 2v2m0 14v2M3 11h2m14 0h2"/></svg></span>
+                <span class="b-tag">VACA MUERTA · NEUQUÉN</span>
+              </div>
+              <b>CUENCA NEUQUINA</b>
+              <small>Padrón de pozos, locaciones de superficie, oleoductos, gasoductos, plantas, medición y concesiones.</small>
             </div>
-            <div class="peek-rate" id="peek-rate">186 m³/d</div>
+            <div class="b-foot"><span>6 MÓDULOS OPERATIVOS</span><span>INGRESAR →</span></div>
+          </button>
+
+          <button class="basin-card" onclick="selectBasin('CUYANA')">
+            <div>
+              <div class="b-head">
+                <span class="btn-ico" style="color:#f4b544"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l6-2 4 2 6-2v14l-6 2-4-2-6 2V6z"/><path d="M10 4v14m4-12v14"/></svg></span>
+                <span class="b-tag" style="color:#f4b544">MENDOZA · CUYO</span>
+              </div>
+              <b>CUENCA CUYANA</b>
+              <small>Pozos, áreas productivas, ductos Res. 319/gas, baterías/upstream, medición, plantas y estadísticas.</small>
+            </div>
+            <div class="b-foot"><span style="color:#f4b544">5 MÓDULOS OPERATIVOS</span><span style="color:#f4b544">INGRESAR →</span></div>
+          </button>
+
+          <button class="basin-card" onclick="selectBasin('RIONEGRO')">
+            <div>
+              <div class="b-head">
+                <span class="btn-ico" style="color:#58e6e0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c4-4 7-4 10 0s6 4 8 0"/><path d="M3 12c4-4 7-4 10 0s6 4 8 0"/><path d="M12 3v5"/></svg></span>
+                <span class="b-tag" style="color:#58e6e0">PATAGONIA · VACA MUERTA</span>
+              </div>
+              <b>RÍO NEGRO</b>
+              <small>Áreas + Pozos juntos en el mapa, ductos Res. 319 y estadísticas mensuales de Capítulo IV.</small>
+            </div>
+            <div class="b-foot"><span style="color:#58e6e0">5 MÓDULOS OPERATIVOS</span><span style="color:#58e6e0">INGRESAR →</span></div>
+          </button>
+
+          <button class="basin-card" onclick="openEstadisticas('TODAS','')">
+            <div>
+              <div class="b-head">
+                <span class="btn-ico" style="color:#31d67b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/></svg></span>
+                <span class="b-tag" style="color:#31d67b">CAPÍTULO IV · SE</span>
+              </div>
+              <b>ESTADÍSTICAS NACIONALES</b>
+              <small>Serie histórica de 12 meses en Mbbl/d y Mm³, variación intermensual (MoM) y rankings nacionales.</small>
+            </div>
+            <div class="b-foot"><span style="color:#31d67b">TABLERO COMPARATIVO</span><span style="color:#31d67b">ABRIR →</span></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- VISTA CUENCA NEUQUINA -->
+      <div id="viewNeuquina" class="basin-view">
+        <div class="basin-topbar">
+          <div class="basin-topbar-left">
+            <span class="btn-ico" style="color:#24d6d0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="11" r="7"/><circle cx="12" cy="11" r="2.5"/></svg></span>
+            <div><b>CUENCA NEUQUINA</b><small>GIS NEUQUÉN · RES. 319/93 · CAPÍTULO IV</small></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="back-btn" onclick="selectBasin('CUYANA')">CUYANA</button>
+            <button class="back-btn" onclick="selectBasin('RIONEGRO')">RÍO NEGRO</button>
+            <button class="back-btn" onclick="showHome()">← INICIO</button>
           </div>
         </div>
-
-        <div class="sheet-tabs">
-          <button class="sheet-tab active" id="tab-btn-ficha" onclick="switchTab('ficha')">Ficha & Fractura</button>
-          <button class="sheet-tab" id="tab-btn-alertas" onclick="switchTab('alertas')">Alertas (3)</button>
+        <div class="launch">
+          <button onclick="openModule('pozos')"><div class="btn-top"><span class="btn-ico" style="color:#24d6d0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20l4-9 4 9"/><path d="M7.5 15h5"/><path d="M5 10l12-5"/><circle cx="17.5" cy="4.8" r="1.8"/><path d="M18.5 6.5v6"/><path d="M17 12.5h3"/></svg></span><b>POZOS</b></div><small>Ficha técnica y producción declarada</small></button>
+          <button onclick="openModule('locaciones')"><div class="btn-top"><span class="btn-ico" style="color:#f4b544"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L6 20"/><path d="M12 2l6 18"/><path d="M8.5 11h7"/><path d="M7 16h10"/><path d="M4 20h16"/></svg></span><b>ACTIVOS</b></div><small>Locaciones y activos de superficie</small></button>
+          <button onclick="openModule('ductos')"><div class="btn-top"><span class="btn-ico" style="color:#31d67b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h6a2 2 0 0 0 2-2V5h4v4a4 4 0 0 1-4 4H8v5H4V9z"/><path d="M16 14h4v5h-4z"/></svg></span><b>OLEODUCTOS</b></div><small>Ductos y líneas de conducción</small></button>
+          <button onclick="openModule('plantas')"><div class="btn-top"><span class="btn-ico" style="color:#58e6e0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l6 3V8l6 3V5h6v15H3z"/><path d="M7 16h2m4 0h2m4 0h1"/></svg></span><b>PLANTAS</b></div><small>Instalaciones y medición</small></button>
+          <button onclick="openModule('areas')"><div class="btn-top"><span class="btn-ico" style="color:#f4b544"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6-2 4 2 6-2v14l-6 2-4-2-6 2V6z"/><path d="M10 4v14m4-12v14"/></svg></span><b>ÁREAS</b></div><small>Concesiones y producción real</small></button>
+          <button onclick="openEstadisticas('NEUQUINA','')"><div class="btn-top"><span class="btn-ico" style="color:#31d67b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/></svg></span><b>ESTADÍSTICAS</b></div><small>12 meses, MoM y rankings Neuquina</small></button>
         </div>
+      </div>
 
-        <div class="sheet-body">
-          <!-- PESTAÑA FICHA TÉCNICA -->
-          <div class="tab-pane active" id="pane-ficha">
-            <div>
-              <span class="status-badge" id="well-status">EXTRACCIÓN EFECTIVA · SHALE OIL</span>
-              <div style="font-size:12px; color:var(--text-muted);" id="well-area-line">Área: Loma Campana (Neuquén) · Vaca Muerta</div>
-            </div>
-
-            <div class="spec-grid">
-              <div class="spec-box">
-                <div class="spec-k">Prof. Vertical (TVD)</div>
-                <div class="spec-v" id="spec-tvd">2.980 m</div>
-              </div>
-              <div class="spec-box">
-                <div class="spec-k">Rama Horizontal</div>
-                <div class="spec-v" id="spec-lat">3.250 m</div>
-              </div>
-              <div class="spec-box">
-                <div class="spec-k">Etapas Fractura</div>
-                <div class="spec-v" id="spec-stages">44 etapas</div>
-              </div>
-              <div class="spec-box">
-                <div class="spec-k">Arena Bombeada</div>
-                <div class="spec-v" id="spec-sand">11.400 tn</div>
-              </div>
-              <div class="spec-box">
-                <div class="spec-k">Agua Inyectada</div>
-                <div class="spec-v" id="spec-water">58.200 m³</div>
-              </div>
-              <div class="spec-box">
-                <div class="spec-k">Caudal Actual</div>
-                <div class="spec-v" id="spec-rate" style="color:#34d399;">186 m³/d</div>
-              </div>
-            </div>
-
-            <div class="chart-box">
-              <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
-                <span style="font-weight:600;">Declinación Mensual</span>
-                <span style="color:var(--text-muted); font-family:'JetBrains Mono', monospace;">Jun–Nov</span>
-              </div>
-              <div class="bars-container" id="prod-chart"></div>
-            </div>
+      <!-- VISTA CUENCA CUYANA -->
+      <div id="viewCuyana" class="basin-view">
+        <div class="basin-topbar">
+          <div class="basin-topbar-left">
+            <span class="btn-ico" style="color:#f4b544"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l6-2 4 2 6-2v14l-6 2-4-2-6 2V6z"/></svg></span>
+            <div><b style="color:#f4b544">CUENCA CUYANA · MENDOZA</b><small>INFRAESTRUCTURA PROVINCIAL · CAPÍTULO IV</small></div>
           </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="back-btn" onclick="selectBasin('NEUQUINA')">NEUQUINA</button>
+            <button class="back-btn" onclick="selectBasin('RIONEGRO')">RÍO NEGRO</button>
+            <button class="back-btn" onclick="showHome()">← INICIO</button>
+          </div>
+        </div>
+        <div class="launch cuyana-grid">
+          <button onclick="openCuyanaModule('pozos')"><div class="btn-top"><span class="btn-ico" style="color:#24d6d0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20l4-9 4 9"/><path d="M7.5 15h5"/><path d="M5 10l12-5"/><circle cx="17.5" cy="4.8" r="1.8"/><path d="M18.5 6.5v6"/><path d="M17 12.5h3"/></svg></span><b>POZOS</b></div><small>Padrón de pozos de Mendoza</small></button>
+          <button onclick="openCuyanaModule('areas')"><div class="btn-top"><span class="btn-ico" style="color:#f4b544"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6-2 4 2 6-2v14l-6 2-4-2-6 2V6z"/><path d="M10 4v14m4-12v14"/></svg></span><b>ÁREAS + PROD.</b></div><small>Concesiones y volúmenes acumulados</small></button>
+          <button onclick="openCuyanaModule('ductos')"><div class="btn-top"><span class="btn-ico" style="color:#31d67b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h6a2 2 0 0 0 2-2V5h4v4a4 4 0 0 1-4 4H8v5H4V9z"/><path d="M16 14h4v5h-4z"/></svg></span><b>OLEODUCTOS</b></div><small>Ductos Res. 319 y transporte gas</small></button>
+          <button onclick="openCuyanaModule('plantas')"><div class="btn-top"><span class="btn-ico" style="color:#58e6e0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l6 3V8l6 3V5h6v15H3z"/><path d="M7 16h2m4 0h2m4 0h1"/></svg></span><b>PLANTAS / INST.</b></div><small>Upstream, medición, plantas y nodos</small></button>
+          <button onclick="openEstadisticas('CUYANA','')"><div class="btn-top"><span class="btn-ico" style="color:#31d67b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/></svg></span><b>ESTADÍSTICAS</b></div><small>12 meses, MoM y rankings Cuyana</small></button>
+        </div>
+      </div>
 
-          <!-- PESTAÑA ALERTAS -->
-          <div class="tab-pane" id="pane-alertas">
-            <div class="alert-item">
-              <div class="alert-time">HACE 14 MIN · VIIRS NASA FIRMS</div>
-              <strong>PTC Loma Campana:</strong> FRP 18.4 MW en antorcha operativa. Sin propagación externa.
-            </div>
-            <div class="alert-item amber">
-              <div class="alert-time">HACE 42 MIN · CORREDOR PATA MORA / RP 180</div>
-              <strong>Viento Zonda (65 km/h):</strong> Precaución para transporte de arena y equipos en CN VII A.
-            </div>
-            <div class="alert-item amber">
-              <div class="alert-time">HACE 1 HORA · INPRES / USGS</div>
-              <strong>Sismo 2.4 Ml (Prof. 6 km):</strong> A 4.8 km al NO de Sauzal Bonito. Sin novedad en baterías.
-            </div>
+      <!-- VISTA RÍO NEGRO -->
+      <div id="viewRioNegro" class="basin-view">
+        <div class="basin-topbar">
+          <div class="basin-topbar-left">
+            <span class="btn-ico" style="color:#58e6e0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c4-4 7-4 10 0s6 4 8 0"/><path d="M3 12c4-4 7-4 10 0s6 4 8 0"/></svg></span>
+            <div><b style="color:#58e6e0">RÍO NEGRO · PATAGONIA / VACA MUERTA</b><small>CAPÍTULO IV · RES. 319/93</small></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="back-btn" onclick="selectBasin('NEUQUINA')">NEUQUINA</button>
+            <button class="back-btn" onclick="selectBasin('CUYANA')">CUYANA</button>
+            <button class="back-btn" onclick="showHome()">← INICIO</button>
+          </div>
+        </div>
+        <div class="launch rn-grid">
+          <button onclick="openRioNegroModule('ambos')"><div class="btn-top"><span class="btn-ico" style="color:#24d6d0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="4"/><circle cx="16" cy="9" r="3"/><path d="M3 19h18"/></svg></span><b>ÁREAS + POZOS</b></div><small>Áreas y pozos juntos en el mapa RN</small></button>
+          <button onclick="openRioNegroModule('pozos')"><div class="btn-top"><span class="btn-ico" style="color:#24d6d0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20l4-9 4 9"/><path d="M7.5 15h5"/><path d="M5 10l12-5"/><circle cx="17.5" cy="4.8" r="1.8"/><path d="M18.5 6.5v6"/><path d="M17 12.5h3"/></svg></span><b>POZOS</b></div><small>Padrón y producción Cap. IV RN</small></button>
+          <button onclick="openRioNegroModule('areas')"><div class="btn-top"><span class="btn-ico" style="color:#f4b544"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l6-2 4 2 6-2v14l-6 2-4-2-6 2V6z"/><path d="M10 4v14m4-12v14"/></svg></span><b>ÁREAS + PROD.</b></div><small>Concesiones y volúmenes acumulados</small></button>
+          <button onclick="openRioNegroModule('ductos')"><div class="btn-top"><span class="btn-ico" style="color:#58e6e0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h6a2 2 0 0 0 2-2V5h4v4a4 4 0 0 1-4 4H8v5H4V9z"/><path d="M16 14h4v5h-4z"/></svg></span><b>DUCTOS RES. 319</b></div><small>Trazas oficiales en Río Negro</small></button>
+          <button onclick="openEstadisticas('TODAS','RIO NEGRO')"><div class="btn-top"><span class="btn-ico" style="color:#31d67b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="6" rx="1"/><rect x="11" y="7" width="3" height="10" rx="1"/><rect x="16" y="4" width="3" height="13" rx="1"/></svg></span><b>ESTADÍSTICAS</b></div><small>12 meses, MoM y rankings RN</small></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer><span>TERRITORIA ENERGY</span><span>GIS NEUQUÉN · MENDOZA · RÍO NEGRO · RES. 319/93</span><span id="foot">SISTEMA LISTO</span></footer>
+</div>
+
+<div class="modal" id="modal">
+  <div class="window">
+    <div class="head">
+      <h2 id="title">MÓDULO</h2>
+      <div class="nav">
+        <button class="close" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>CERRAR</button>
+      </div>
+    </div>
+    <div class="body" id="modalBody">
+      <div id="map" class="map"></div>
+      <aside class="side">
+        <section class="card" id="filterCard">
+          <div class="ch"><h3>FILTRO</h3><span id="count">0 ELEMENTOS</span></div>
+          <div class="cb"><div class="filters"><input id="search" placeholder="Buscar…"><select id="group"><option value="">Todos</option></select></div></div>
+        </section>
+        <section class="card">
+          <div class="ch"><h3 id="detailTitle">DETALLE DEL ELEMENTO</h3><span id="layer">GIS</span></div>
+          <div class="cb" id="detail"><div class="loading">Selecciona un elemento en el mapa.</div></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP INTERNO DE INSPECCIÓN SATELITAL / MAPA DE CALOR / CLIMA -->
+<div class="modal" id="satPopup">
+  <div class="sat-dialog">
+    <div class="head">
+      <h2 id="satPopupTitle">INSPECTOR SATELITAL INTERNO</h2>
+      <div class="nav">
+        <button class="close" onclick="closeSatPopup()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>CERRAR POPUP</button>
+      </div>
+    </div>
+    <div class="sat-body" id="satPopupBody"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const API='https://territoria-energy-api.elexpreso17.workers.dev';
+let map,groupLayer,rnAreasGroup,rnPozosGroup,mainHeatGroup,satMiniMap,satBaseLayer,satOverlayGroup,satHeatGroup,showHeatLayer=true,satHeatMode='7d',lastSatCoords=null,lastSatLabel='Instalación';
+let current='areas',raw=[],rnAreasData=[],rnPozosData=[],rnOverlayMode='both',wellMode=false,rnReqSeq=0,statsSeq=0,satSeq=0,heatSeq=0,wxSeq=0,statsCache={},satCache={},heatCache={},wxCache={},statsCuenca='NEUQUINA',statsProvincia='',statsFluid='oil',statsMonth='',plantasFilter='all',mzaPlantasFilter='all';
+let statsCompareAB=false,abType='empresas',abItemA='',abItemB='';
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]));
+
+function attachPointerCursor(layer){
+  layer.on('mouseover',()=>{
+    if(map&&map.getContainer())map.getContainer().style.cursor='pointer';
+  });
+  layer.on('mouseout',()=>{
+    if(map&&map.getContainer())map.getContainer().style.cursor='';
+  });
+}
+
+function showHome(){
+  $('homeSelector').style.display='';
+  $('viewNeuquina').classList.remove('active');
+  $('viewCuyana').classList.remove('active');
+  $('viewRioNegro').classList.remove('active');
+}
+function selectBasin(b){
+  $('homeSelector').style.display='none';
+  $('viewNeuquina').classList.toggle('active',b==='NEUQUINA');
+  $('viewCuyana').classList.toggle('active',b==='CUYANA');
+  $('viewRioNegro').classList.toggle('active',b==='RIONEGRO');
+}
+
+function setStatsLayout(isStats){
+  $('modalBody').classList.toggle('stats-mode',isStats);
+  $('filterCard').style.display=isStats?'none':'';
+  $('detailTitle').textContent=isStats?'TABLERO ESTADÍSTICO · 12 MESES & COMPARATIVA MENSUAL':'DETALLE DEL ELEMENTO';
+  if(!isStats&&map)setTimeout(()=>map.invalidateSize(),80);
+}
+function closeSatPopup(){
+  if(satMiniMap){
+    satMiniMap.remove();
+    satMiniMap=null;
+    satBaseLayer=null;
+    satOverlayGroup=null;
+    satHeatGroup=null;
+  }
+  $('satPopup').classList.remove('open');
+}
+function closeModal(){rnReqSeq++;statsSeq++;satSeq++;heatSeq++;wxSeq++;closeSatPopup();if(mainHeatGroup)mainHeatGroup.clearLayers();setStatsLayout(false);$('modal').classList.remove('open')}
+
+function initMap(){
+  if(map)return;
+  map=L.map('map',{preferCanvas:true,maxZoom:19}).setView([-38.4,-69.1],7);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  groupLayer=L.layerGroup().addTo(map);
+  rnAreasGroup=L.layerGroup().addTo(groupLayer);
+  rnPozosGroup=L.layerGroup().addTo(groupLayer);
+  mainHeatGroup=L.layerGroup().addTo(map);
+}
+
+function heatColorByFrp(frp){
+  const v=Number(frp)||0;
+  if(v>=25)return'#ff3b30';
+  if(v>=8)return'#ff7a1a';
+  return'#ffd029';
+}
+
+function isFocoInWindow(f, mode='7d'){
+  if(mode==='24h'){
+    if(typeof f.ultimas_24h==='boolean')return f.ultimas_24h;
+    if(f.fecha&&f.hora_utc){
+      const ts=Date.parse(`${f.fecha}T${f.hora_utc}:00Z`);
+      if(Number.isFinite(ts))return ts>=(Date.now()-24*60*60*1000);
+    }
+    return false;
+  }
+  if(mode==='3d'){
+    if(typeof f.ultimos_3d==='boolean')return f.ultimos_3d;
+    if(f.fecha&&f.hora_utc){
+      const ts=Date.parse(`${f.fecha}T${f.hora_utc}:00Z`);
+      if(Number.isFinite(ts))return ts>=(Date.now()-3*24*60*60*1000);
+    }
+    return Boolean(f.ultimas_24h);
+  }
+  return true;
+}
+
+function getFilteredFocos(heatData, mode='7d'){
+  const list=heatData?.focos||[];
+  return list.filter(x=>isFocoInWindow(x,mode));
+}
+
+function paintHeatOnGroup(targetGroup, heatData, lat, lon, label='Instalación', mode='7d'){
+  if(!targetGroup)return;
+  targetGroup.clearLayers();
+  if(!showHeatLayer||!heatData)return;
+
+  const radioKm=Number(heatData.radio_km)||15;
+  L.circle([lat,lon],{
+    radius:radioKm*1000,
+    color:'#ff9f1c',
+    weight:1.2,
+    opacity:.55,
+    dashArray:'6 6',
+    fillColor:'#ff9f1c',
+    fillOpacity:.015
+  }).addTo(targetGroup);
+
+  const focos=getFilteredFocos(heatData,mode);
+  for(const f of focos){
+    const fLat=Number(f.lat), fLon=Number(f.lon);
+    if(!Number.isFinite(fLat)||!Number.isFinite(fLon))continue;
+    const col=heatColorByFrp(f.frp_mw);
+    const radHalo=Math.min(1200,Math.max(380,320+(Number(f.frp_mw)||0)*18));
+
+    L.circle([fLat,fLon],{
+      radius:radHalo,
+      color:col,
+      weight:1.2,
+      opacity:.7,
+      fillColor:col,
+      fillOpacity:.07
+    }).addTo(targetGroup);
+
+    L.circleMarker([fLat,fLon],{
+      radius:6.5,
+      color:'#071018',
+      weight:1.6,
+      opacity:.9,
+      fillColor:col,
+      fillOpacity:.85
+    }).bindTooltip(`🔥 ${esc(f.satelite||'FIRMS')} · FRP ${esc(f.frp_mw)} MW · ${esc(f.periodo||'')} · ${esc(f.distancia_km)} km de ${esc(label)} · ${esc(f.fecha)} ${esc(f.hora_utc||'')} UTC`).addTo(targetGroup);
+  }
+}
+
+function paintFirmsSummaryCard(heatData, mode='7d'){
+  const el=$('satPopupFirmsSummary');
+  if(!el)return;
+  if(!heatData){
+    el.innerHTML=`
+      <div class="wx-box"><span>FOCOS TÉRMICOS (7D / 3D / 24H)</span><strong>Consultando…</strong><small>VIIRS SNPP · NOAA-20 · MODIS C6.1</small></div>
+      <div class="wx-box"><span>NOCHE VS DÍA (VENTEO)</span><strong>—</strong><small>Detección nocturna vs diurna</small></div>
+      <div class="wx-box"><span>FRP MÁXIMO</span><strong>—</strong><small>Potencia radiativa MW</small></div>
+      <div class="wx-box"><span>FOCO MÁS CERCANO</span><strong>—</strong><small>Distancia y satélite</small></div>
+    `;
+    return;
+  }
+  const activeFocos=getFilteredFocos(heatData,mode);
+  const noct=activeFocos.filter(x=>x.es_nocturno).length;
+  const diur=activeFocos.length-noct;
+  const maxFrp=activeFocos.reduce((m,x)=>Math.max(m,Number(x.frp_mw)||0),0);
+  const near=activeFocos[0]||null;
+  const count24h=getFilteredFocos(heatData,'24h').length;
+  const count3d=getFilteredFocos(heatData,'3d').length;
+  const count7d=heatData.total_focos ?? (heatData.focos||[]).length;
+  const labelWin=mode==='24h'?'ÚLTIMAS 24H':(mode==='3d'?'ÚLTIMOS 3 DÍAS':'ÚLTIMOS 7 DÍAS');
+  const activeCount=mode==='24h'?count24h:(mode==='3d'?count3d:count7d);
+
+  el.innerHTML=`
+    <div class="wx-box">
+      <span>FOCOS ${labelWin}</span>
+      <strong class="a">${activeCount} focos (${mode})</strong>
+      <small>24h: ${count24h} · 3d: ${count3d} · 7d: ${count7d}</small>
+    </div>
+    <div class="wx-box">
+      <span>NOCHE VS DÍA (VENTEO)</span>
+      <strong class="c">${noct} noche · ${diur} día</strong>
+      <small>Focos nocturnos facilitan detectar antorchas/venteo</small>
+    </div>
+    <div class="wx-box">
+      <span>FRP MÁXIMO</span>
+      <strong>${formatNum(maxFrp)} MW</strong>
+      <small>Potencia radiativa máxima en ${mode}</small>
+    </div>
+    <div class="wx-box">
+      <span>FOCO MÁS CERCANO</span>
+      <strong>${near?formatNum(near.distancia_km)+' km':'Sin focos'}</strong>
+      <small>${near?esc(`${near.satelite||'FIRMS'} · ${formatNum(near.frp_mw)} MW · ${near.fecha} ${near.hora_utc||''} UTC`):'Sin detecciones en este filtro'}</small>
+    </div>
+  `;
+}
+
+function setSatHeatMode(mode){
+  satHeatMode=mode==='24h'?'24h':(mode==='3d'?'3d':'7d');
+  const b7=$('btnHeat7d'),b3=$('btnHeat3d'),b24=$('btnHeat24h');
+  if(b7)b7.classList.toggle('active',satHeatMode==='7d');
+  if(b3)b3.classList.toggle('active',satHeatMode==='3d');
+  if(b24)b24.classList.toggle('active',satHeatMode==='24h');
+  if(lastSatCoords){
+    const key=`${Number(lastSatCoords.lat).toFixed(4)},${Number(lastSatCoords.lon).toFixed(4)}`;
+    const hData=heatCache[key];
+    paintHeatOnGroup(satHeatGroup,hData,lastSatCoords.lat,lastSatCoords.lon,lastSatLabel,satHeatMode);
+    paintFirmsSummaryCard(hData,satHeatMode);
+  }
+}
+
+function degToCardinal(deg){
+  if(!Number.isFinite(Number(deg)))return'—';
+  const dirs=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'];
+  const idx=Math.round((((Number(deg)%360)+360)%360)/22.5)%16;
+  return dirs[idx];
+}
+
+function wmoToCondition(code, cloudPct, rainMm){
+  const c=Number(code), cl=Number(cloudPct)||0, r=Number(rainMm)||0;
+  if(r>0.1||[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(c))return{estado:'Lluvia / Precipitación',cls:'a'};
+  if([95,96,99].includes(c))return{estado:'Tormenta eléctrica',cls:'a'};
+  if([71,73,75,77,85,86].includes(c))return{estado:'Nieve',cls:'c'};
+  if([45,48].includes(c))return{estado:'Niebla / Bruma',cls:''};
+  if(cl>=75||[2,3].includes(c))return{estado:'Nublado',cls:''};
+  if(cl>=30||c===1)return{estado:'Parcialmente nublado',cls:'c'};
+  return{estado:'Despejado',cls:'g'};
+}
+
+function paintWeatherStrip(wx){
+  const el=$('satPopupWeather');
+  if(!el)return;
+  if(!wx){
+    el.innerHTML=`
+      <div class="wx-box"><span>VIENTO (ORIGEN)</span><strong>—</strong><small>Sin dato meteorológico</small></div>
+      <div class="wx-box"><span>SENTIDO HACIA DONDE CORRE</span><strong>—</strong><small>Rumbo de desplazamiento</small></div>
+      <div class="wx-box"><span>CIELO Y NUBOSIDAD</span><strong>—</strong><small>Cobertura de nubes</small></div>
+      <div class="wx-box"><span>LLUVIA / TEMPERATURA</span><strong>—</strong><small>Precipitación y temp.</small></div>
+    `;
+    return;
+  }
+  const fromDeg=Number(wx.winddirection_10m);
+  const toDeg=Number.isFinite(fromDeg)?((fromDeg+180)%360):null;
+  const fromCard=degToCardinal(fromDeg);
+  const toCard=degToCardinal(toDeg);
+  const cond=wmoToCondition(wx.weathercode,wx.cloudcover,wx.precipitation);
+  const windSpd=Number(wx.windspeed_10m)||0;
+  const gustSpd=Number(wx.windgusts_10m);
+  const rainVal=Number(wx.precipitation)||0;
+  const tempVal=Number(wx.temperature_2m);
+  const arrowRot=Number.isFinite(toDeg)?(toDeg-90):0;
+
+  el.innerHTML=`
+    <div class="wx-box">
+      <span>VIENTO (DESDE)</span>
+      <strong class="c">${formatNum(windSpd)} km/h · ${esc(fromCard)}</strong>
+      <small>${Number.isFinite(fromDeg)?Math.round(fromDeg)+'° origen':''}${Number.isFinite(gustSpd)?' · Ráfagas '+formatNum(gustSpd)+' km/h':''}</small>
+    </div>
+    <div class="wx-box">
+      <span>SENTIDO (CORRE HACIA)</span>
+      <strong class="g"><i class="wind-arrow" style="transform:rotate(${arrowRot}deg)">➤</i> ${esc(toCard)} (${Number.isFinite(toDeg)?Math.round(toDeg)+'°':'—'})</strong>
+      <small>Desplazamiento del aire desde ${esc(fromCard)} hacia ${esc(toCard)}</small>
+    </div>
+    <div class="wx-box">
+      <span>ESTADO DEL CIELO</span>
+      <strong class="${cond.cls}">${esc(cond.estado)}</strong>
+      <small>Nubes: ${Number.isFinite(Number(wx.cloudcover))?Math.round(Number(wx.cloudcover))+'%':'—'}</small>
+    </div>
+    <div class="wx-box">
+      <span>LLUVIA / TEMP.</span>
+      <strong class="${rainVal>0?'a':''}">${rainVal>0?formatNum(rainVal)+' mm':'Sin lluvia (0 mm)'}</strong>
+      <small>${Number.isFinite(tempVal)?'Temp: '+formatNum(tempVal)+' °C':''}${Number.isFinite(Number(wx.relativehumidity_2m))?' · HR '+Math.round(Number(wx.relativehumidity_2m))+'%':''}</small>
+    </div>
+  `;
+}
+
+async function loadPopupWeather(lat, lon){
+  const seq=++wxSeq;
+  const key=`${Number(lat).toFixed(4)},${Number(lon).toFixed(4)}`;
+  if(wxCache[key]){
+    paintWeatherStrip(wxCache[key]);
+    return;
+  }
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&current=temperature_2m,relativehumidity_2m,precipitation,weathercode,cloudcover,windspeed_10m,winddirection_10m,windgusts_10m&timezone=auto`;
+    const r=await fetch(u,{cache:'no-store'});
+    const j=await r.json();
+    if(seq!==wxSeq)return;
+    const cur=j?.current||null;
+    if(cur){
+      wxCache[key]=cur;
+      paintWeatherStrip(cur);
+    }
+  }catch(_){
+    if(seq===wxSeq)paintWeatherStrip(null);
+  }
+}
+
+function setSatBaseTile(mode){
+  if(!satMiniMap)return;
+  if(satBaseLayer)satMiniMap.removeLayer(satBaseLayer);
+  satBaseLayer=mode==='osm'
+    ?L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})
+    :L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'});
+  satBaseLayer.addTo(satMiniMap);
+  if(lastSatCoords){
+    const key=`${Number(lastSatCoords.lat).toFixed(4)},${Number(lastSatCoords.lon).toFixed(4)}`;
+    paintHeatOnGroup(satHeatGroup,heatCache[key],lastSatCoords.lat,lastSatCoords.lon,lastSatLabel,satHeatMode);
+  }
+  const bSat=$('btnSatImagery'),bOsm=$('btnSatOsm');
+  if(bSat)bSat.classList.toggle('active',mode!=='osm');
+  if(bOsm)bOsm.classList.toggle('active',mode==='osm');
+}
+
+function openSatInternalPopup(lat, lon, label='Instalación'){
+  lastSatCoords={lat:Number(lat),lon:Number(lon)};
+  lastSatLabel=label;
+  satHeatMode='7d';
+
+  if(satMiniMap){
+    satMiniMap.remove();
+    satMiniMap=null;
+    satBaseLayer=null;
+    satOverlayGroup=null;
+    satHeatGroup=null;
+  }
+
+  const key=`${Number(lat).toFixed(4)},${Number(lon).toFixed(4)}`;
+  const cached=satCache[key];
+  const hCached=heatCache[key];
+  const wCached=wxCache[key];
+  const s2=cached?.optico_s2?.ultima||null;
+  const s1=cached?.radar_s1?.ultima||null;
+  const fmt=iso=>{
+    if(!iso)return'Sin pasada reciente';
+    const d=new Date(iso);
+    return isNaN(d)?String(iso):d.toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  };
+
+  $('satPopupTitle').textContent=`ZOOM SATELITAL, CLIMA & FIRMS · ${String(label).toUpperCase()}`;
+  $('satPopupBody').innerHTML=`
+    <div class="sat-switch">
+      <button type="button" id="btnSatImagery" class="active" onclick="setSatBaseTile('sat')">SATÉLITE (ZOOM DETALLE)</button>
+      <button type="button" id="btnSatOsm" onclick="setSatBaseTile('osm')">MAPA / CALLES (OSM)</button>
+      <button type="button" onclick="if(satMiniMap){satMiniMap.setView([${lat},${lon}],16);satMiniMap.invalidateSize();}">VER PLANTA (ZOOM 16X)</button>
+      <button type="button" onclick="if(satMiniMap){satMiniMap.setView([${lat},${lon}],11);satMiniMap.invalidateSize();}">VER RADIO 15 KM (CALOR)</button>
+      <button type="button" id="btnHeat7d" class="active" onclick="setSatHeatMode('7d')">HISTÓRICO 7D</button>
+      <button type="button" id="btnHeat3d" onclick="setSatHeatMode('3d')">ÚLTIMOS 3D</button>
+      <button type="button" id="btnHeat24h" onclick="setSatHeatMode('24h')">ÚLTIMAS 24H</button>
+    </div>
+    <div id="satMap"></div>
+    <div class="wx-strip" id="satPopupFirmsSummary"></div>
+    <div class="wx-strip" id="satPopupWeather">
+      <div class="wx-box"><span>VIENTO &amp; CLIMA</span><strong>Consultando…</strong><small>Obteniendo viento, sentido, nubes y lluvia…</small></div>
+      <div class="wx-box"><span>SENTIDO HACIA DONDE CORRE</span><strong>—</strong><small>Rumbo de desplazamiento</small></div>
+      <div class="wx-box"><span>CIELO Y NUBOSIDAD</span><strong>—</strong><small>Cobertura de nubes</small></div>
+      <div class="wx-box"><span>LLUVIA / TEMPERATURA</span><strong>—</strong><small>Precipitación y temp.</small></div>
+    </div>
+    <div class="metrics" id="satPopupMetrics">
+      <div class="metric"><span>ÓPTICO (${esc(s2?.satelite||'SENTINEL-2')})</span><strong class="c">${esc(s2?s2.nubosidad_pct+'% nubes':'Sin dato')}</strong><small>${esc(fmt(s2?.fecha))}</small></div>
+      <div class="metric"><span>RADAR SAR (${esc(s1?.satelite||'SENTINEL-1')})</span><strong>${esc(s1?.orbita||'SAR')}</strong><small>${esc(fmt(s1?.fecha))}</small></div>
+      <div class="metric"><span>FUENTES FIRMS</span><strong class="a">VIIRS · MODIS</strong><small>Pasadas térmicas activas en 15 km</small></div>
+    </div>
+  `;
+  $('satPopup').classList.add('open');
+  paintFirmsSummaryCard(hCached,satHeatMode);
+  if(wCached)paintWeatherStrip(wCached);
+  loadPopupWeather(lat,lon);
+
+  setTimeout(()=>{
+    satMiniMap=L.map('satMap',{preferCanvas:true,maxZoom:19}).setView([lat,lon],15);
+    satHeatGroup=L.layerGroup().addTo(satMiniMap);
+    satOverlayGroup=L.layerGroup().addTo(satMiniMap);
+    setSatBaseTile('sat');
+    paintHeatOnGroup(satHeatGroup,hCached,lat,lon,label,satHeatMode);
+    L.circle([lat,lon],{radius:250,color:'#24d6d0',weight:1.6,opacity:.85,fillColor:'#24d6d0',fillOpacity:.06}).addTo(satOverlayGroup);
+    L.circleMarker([lat,lon],{radius:8,color:'#ffffff',weight:2,fillColor:'#24d6d0',fillOpacity:1}).bindTooltip('Instalación: '+esc(label)).addTo(satOverlayGroup);
+    satMiniMap.invalidateSize();
+  },120);
+}
+
+function extractLatLon(geom, propsObj){
+  if(geom&&geom.coordinates){
+    const walk=c=>{
+      if(!Array.isArray(c)||!c.length)return null;
+      if(typeof c[0]==='number'&&typeof c[1]==='number')return[Number(c[1]),Number(c[0])];
+      for(const item of c){const found=walk(item);if(found)return found;}
+      return null;
+    };
+    const pt=walk(geom.coordinates);
+    if(pt&&Number.isFinite(pt[0])&&Number.isFinite(pt[1]))return{lat:pt[0],lon:pt[1]};
+  }
+  const lat=Number(propsObj?.lat??propsObj?.LAT??propsObj?.latitud??propsObj?.LATITUD);
+  const lon=Number(propsObj?.lon??propsObj?.LON??propsObj?.longitud??propsObj?.LONGITUD);
+  if(Number.isFinite(lat)&&Number.isFinite(lon))return{lat,lon};
+  return null;
+}
+
+function satBlockHtml(coords, label='Elemento'){
+  if(!coords)return'';
+  return`<div id="satBox" class="prod" data-sat-label="${esc(label)}"><div class="loading">Consultando pasadas Sentinel y focos térmicos FIRMS…</div></div>`;
+}
+
+async function loadSatelitePanel(coords){
+  const box=$('satBox');
+  if(!box||!coords)return;
+  const label=box.getAttribute('data-sat-label')||'Elemento';
+  const safeLabel=esc(label).replace(/'/g,"\\'");
+  const sSeq=++satSeq;
+  const hSeq=++heatSeq;
+  const key=`${coords.lat.toFixed(4)},${coords.lon.toFixed(4)}`;
+
+  try{
+    let j=satCache[key];
+    if(!j){
+      const u=`${API}/api/satelite?lat=${encodeURIComponent(coords.lat)}&lon=${encodeURIComponent(coords.lon)}&radio=1&dias=45`;
+      const r=await fetch(u,{cache:'no-store'});
+      j=await r.json();
+      if(!r.ok||!j.ok)throw Error(j.error||'Sin respuesta satelital');
+      satCache[key]=j;
+    }
+
+    let h=heatCache[key];
+    if(!h){
+      const hu=`${API}/api/calor?lat=${encodeURIComponent(coords.lat)}&lon=${encodeURIComponent(coords.lon)}&radio=15&ventana=7d`;
+      const hr=await fetch(hu,{cache:'no-store'});
+      h=await hr.json();
+      if(hr.ok&&h.ok)heatCache[key]=h;
+      else h=null;
+    }
+
+    if(h&&hSeq===heatSeq){
+      if(mainHeatGroup)paintHeatOnGroup(mainHeatGroup,h,coords.lat,coords.lon,label,'7d');
+      if(satMiniMap&&satHeatGroup&&$('satPopup')?.classList.contains('open')){
+        paintHeatOnGroup(satHeatGroup,h,coords.lat,coords.lon,label,satHeatMode);
+        paintFirmsSummaryCard(h,satHeatMode);
+        satMiniMap.invalidateSize();
+      }
+    }
+
+    if(sSeq!==satSeq||!$('satBox'))return;
+
+    const s2=j.optico_s2?.ultima||null;
+    const s1=j.radar_s1?.ultima||null;
+    const near=h?.foco_mas_cercano||null;
+    const noctCount=h?(h.nocturnos ?? (h.focos||[]).filter(x=>x.es_nocturno).length):0;
+    const count3d=h?getFilteredFocos(h,'3d').length:0;
+    const count24h=h?getFilteredFocos(h,'24h').length:0;
+    const fmt=iso=>{
+      if(!iso)return'Sin pasada reciente';
+      const d=new Date(iso);
+      return isNaN(d)?String(iso):d.toLocaleString('es-AR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    };
+
+    $('satBox').innerHTML=`
+      <div class="prod-head"><b>TELEMETRÍA &amp; FIRMS (15 KM)</b><span>VIIRS · MODIS</span></div>
+      <div class="kv">
+        <div class="row"><span>Óptico (${esc(s2?.satelite||'SENTINEL-2')})</span><b>${esc(fmt(s2?.fecha))}${s2?` · ${esc(s2.nubosidad_pct)}% nubes`:''}</b></div>
+        <div class="row"><span>Radar SAR (${esc(s1?.satelite||'SENTINEL-1')})</span><b>${esc(fmt(s1?.fecha))}${s1?.orbita?` · ${esc(s1.orbita)}`:''}</b></div>
+        <div class="row"><span>Focos (7d / 3d / 24h)</span><b>${h?`${esc(h.total_focos)} (7d) · ${esc(count3d)} (3d) · ${esc(count24h)} (24h)`:'No disponible'}</b></div>
+        <div class="row"><span>Nocturnos / FRP máx.</span><b>${h?`${esc(noctCount)} noche · máx. ${formatNum(h.frp_max_mw||0)} MW`:'—'}</b></div>
+        ${near?`<div class="row"><span>Foco más cercano</span><b>${esc(near.distancia_km)} km · ${esc(near.satelite||'FIRMS')} (${esc(near.frp_mw)} MW)</b></div>`:''}
+      </div>
+      ${s2?.thumbnail?`<img class="sat-thumb" style="cursor:pointer" title="Tocá para ampliar en mapa con zoom" src="${esc(s2.thumbnail)}" alt="Vista previa satelital" loading="lazy" onclick="openSatInternalPopup(${coords.lat},${coords.lon},'${safeLabel}')" onerror="this.style.display='none'">`:''}
+      <button type="button" class="native-cta" onclick="openSatInternalPopup(${coords.lat},${coords.lon},'${safeLabel}')">AMPLIAR EN POPUP INTERNO (FIRMS + CLIMA + ZOOM)</button>
+      <div class="prod-foot">Coordenada: ${coords.lat.toFixed(5)}, ${coords.lon.toFixed(5)} · Focos térmicos VIIRS/MODIS en 15 km</div>
+    `;
+  }catch(e){
+    if(sSeq!==satSeq||!$('satBox'))return;
+    $('satBox').innerHTML=`<div class="prod-head"><b>TELEMETRÍA SATELITAL</b><span>COPERNICUS</span></div><button type="button" class="native-cta" onclick="openSatInternalPopup(${coords.lat},${coords.lon},'${safeLabel}')">AMPLIAR EN POPUP INTERNO (ZOOM + CLIMA)</button><div class="prod-foot err">${esc(e.message)}</div>`;
+  }
+}
+
+async function openModule(type){
+  rnReqSeq++;statsSeq++;satSeq++;heatSeq++;wxSeq++;setStatsLayout(false);current=type;wellMode=type==='pozos';plantasFilter='all';
+  $('modal').classList.add('open');
+  $('title').textContent=({
+    pozos:'CUENCA NEUQUINA · PADRÓN DE POZOS',
+    locaciones:'CUENCA NEUQUINA · ACTIVOS Y LOCACIONES',
+    ductos:'CUENCA NEUQUINA · OLEODUCTOS Y LÍNEAS',
+    plantas:'CUENCA NEUQUINA · PLANTAS E INSTALACIONES',
+    areas:'CUENCA NEUQUINA · ÁREAS Y CONCESIONES'
+  }[type]);
+  initMap();setTimeout(()=>map.invalidateSize(),80);
+  $('detail').innerHTML='<div class="loading">Consultando fuente oficial…</div>';
+  try{
+    const u=wellMode?API+'/api/pozos?inicio=0&limite=2000':API+'/api/infraestructura?tipo='+type;
+    const r=await fetch(u,{cache:'no-store'}),j=await r.json();
+    if(!r.ok||!j.ok)throw Error(j.error||'Sin respuesta');
+    raw=wellMode?(j.registros||[]).map(x=>({type:'Feature',geometry:x.geometria,properties:{...(x.datos||{}),_id:x.id}})):(j.features||[]);
+    $('layer').textContent=j.layer||type.toUpperCase();
+    buildGroups();render(true);$('apiStatus').textContent='API ONLINE · NEUQUÉN';
+  }catch(e){$('detail').innerHTML='<div class="loading err">'+esc(e.message)+'</div>'}
+}
+
+async function openCuyanaModule(sub){
+  rnReqSeq++;statsSeq++;satSeq++;heatSeq++;wxSeq++;setStatsLayout(false);wellMode=false;mzaPlantasFilter='all';
+  $('modal').classList.add('open');
+  initMap();setTimeout(()=>map.invalidateSize(),80);
+  if(sub==='areas'){await loadMendozaProductionAreas();return}
+  if(sub==='pozos'){await loadMendozaPozos();return}
+  if(sub==='ductos'){await loadMendozaDuctos();return}
+  if(sub==='plantas'){await loadMendozaPlantas();return}
+}
+
+function rnSubtabs(active){
+  return `<div class="subtabs">
+    <button ${active==='ambos'?'class="active"':''} onclick="loadRioNegroAmbos()">ÁREAS + POZOS</button>
+    <button ${active==='areas'?'class="active"':''} onclick="loadRioNegroAreas()">SOLO ÁREAS</button>
+    <button ${active==='pozos'?'class="active"':''} onclick="loadRioNegroPozos()">SOLO POZOS</button>
+    <button onclick="openEstadisticas('TODAS','RIO NEGRO')">ESTADÍSTICAS</button>
+  </div>`;
+}
+
+async function openRioNegroModule(sub){
+  statsSeq++;satSeq++;heatSeq++;wxSeq++;setStatsLayout(false);wellMode=false;
+  $('modal').classList.add('open');
+  initMap();setTimeout(()=>map.invalidateSize(),80);
+  if(sub==='ambos'){await loadRioNegroAmbos();return}
+  if(sub==='areas'){await loadRioNegroAreas();return}
+  if(sub==='pozos'){await loadRioNegroPozos();return}
+  await openRioNegroDuctos();
+}
+
+async function loadRioNegroAmbos(){
+  const seq=++rnReqSeq;
+  statsSeq++;satSeq++;heatSeq++;wxSeq++;setStatsLayout(false);wellMode=false;current='rnAmbos';rnOverlayMode='both';
+  $('modal').classList.add('open');
+  $('title').textContent='RÍO NEGRO · ÁREAS + POZOS EN MAPA (CAP. IV)';
+  $('layer').textContent='ÁREAS + POZOS · RN';
+  initMap();map.invalidateSize();
+  map.setView([-39.2,-67.8],8);
+  $('detail').innerHTML=rnSubtabs('ambos')+'<div class="loading">Cargando áreas y pozos de Río Negro…</div>';
+  try{
+    const [rA,rP]=await Promise.all([
+      fetch(API+'/api/rionegro/areas',{cache:'no-store'}),
+      fetch(API+'/api/rionegro/pozos?limite=2000',{cache:'no-store'})
+    ]);
+    const [jA,jP]=await Promise.all([rA.json(),rP.json()]);
+    if(seq!==rnReqSeq)return;
+    if(!rA.ok||!jA.ok)throw Error(jA.error||'Error cargando áreas de Río Negro');
+    if(!rP.ok||!jP.ok)throw Error(jP.error||'Error cargando pozos de Río Negro');
+    rnAreasData=jA.features||[];
+    rnPozosData=jP.features||[];
+    raw=[...rnAreasData,...rnPozosData];
+    buildCuencaFilters();
+    renderRioNegroCombined(true);
+  }catch(e){
+    if(seq!==rnReqSeq)return;
+    $('detail').innerHTML=rnSubtabs('ambos')+'<div class="loading err">'+esc(e.message)+'</div>';
+  }
+}
+
+function setRnOverlayMode(mode){
+  rnOverlayMode=mode;
+  renderRioNegroCombined(false);
+}
+
+function renderRioNegroCombined(fit){
+  initMap();
+  if(!map.hasLayer(groupLayer))groupLayer.addTo(map);
+  groupLayer.clearLayers();
+  rnAreasGroup.clearLayers();
+  rnPozosGroup.clearLayers();
+  rnAreasGroup.addTo(groupLayer);
+  rnPozosGroup.addTo(groupLayer);
+
+  const q=$('search').value.trim().toLowerCase(),op=$('group').value;
+  const matchFilter=f=>{
+    const p=f.properties||{};
+    const operKey=normOp(mzaOperatorOf(p));
+    const vals=[p.sigla,p.nombre_area,p.area,p.empresa,p.operador,p.yacimiento,p.formacion].filter(Boolean);
+    return(!op||operKey===op)&&(!q||vals.some(v=>String(v).toLowerCase().includes(q)));
+  };
+
+  const areasFiltered=rnAreasData.filter(matchFilter);
+  const pozosFiltered=rnPozosData.filter(matchFilter);
+
+  const showAreas=rnOverlayMode==='both'||rnOverlayMode==='areas';
+  const showPozos=rnOverlayMode==='both'||rnOverlayMode==='pozos';
+
+  const areasGeo=showAreas?areasFiltered.filter(f=>f.geometry&&f.geometry.type):[];
+  const pozosGeo=showPozos?pozosFiltered.filter(f=>f.geometry&&f.geometry.type):[];
+  const sinGeoTotal=Math.max(0,(showAreas?areasFiltered.length-areasGeo.length:0)+(showPozos?pozosFiltered.length-pozosGeo.length:0));
+  const rnCanvas=L.canvas({padding:0.5});
+
+  const gjAreas=areasGeo.length?L.geoJSON({type:'FeatureCollection',features:areasGeo},{
+    renderer:rnCanvas,
+    pointToLayer:(f,ll)=>L.circleMarker(ll,{renderer:rnCanvas,interactive:true,radius:8,color:'#071018',weight:1.5,fillColor:'#f4b544',fillOpacity:.8}),
+    onEachFeature:(f,l)=>{
+      const p=f.properties||{};
+      l.bindTooltip('Área: '+esc(p.nombre_area||'Área'));
+      attachPointerCursor(l);
+      l.on('click',()=>{
+        const coords=extractLatLon(f.geometry,p);
+        if(coords&&map)map.setView([coords.lat,coords.lon],Math.max(map.getZoom(),12),{animate:true});
+        showMendozaProductionArea(p,coords);
+      });
+    }
+  }).addTo(rnAreasGroup):null;
+
+  const gjPozos=pozosGeo.length?L.geoJSON({type:'FeatureCollection',features:pozosGeo},{
+    renderer:rnCanvas,
+    pointToLayer:(f,ll)=>{
+      const p=f.properties||{};
+      const st=String(p.tipoestado||'').toLowerCase();
+      const fill=st.includes('aband')?'#ff5e68':st.includes('reserva')?'#31d67b':'#24d6d0';
+      return L.circleMarker(ll,{renderer:rnCanvas,interactive:true,radius:5,color:'#ffffff',weight:1.1,fillColor:fill,fillOpacity:.95});
+    },
+    onEachFeature:(f,l)=>{
+      const p=f.properties||{};
+      l.bindTooltip('Pozo: '+esc(p.sigla||'Pozo'));
+      attachPointerCursor(l);
+      l.on('click',()=>{
+        const coords=extractLatLon(f.geometry,p);
+        if(coords&&map)map.setView([coords.lat,coords.lon],Math.max(map.getZoom(),15),{animate:true});
+        showMendozaWell(p,coords);
+      });
+    }
+  }).addTo(rnPozosGroup):null;
+
+  if(gjPozos)gjPozos.bringToFront();
+
+  const totalVisible=(showAreas?areasFiltered.length:0)+(showPozos?pozosFiltered.length:0);
+  $('count').textContent=`${areasFiltered.length} ÁREAS · ${pozosFiltered.length} POZOS (${totalVisible} VISIBLES)`;
+
+  if(fit){
+    map.invalidateSize();
+    const bA=gjAreas&&gjAreas.getBounds().isValid()?gjAreas.getBounds():null;
+    const bP=gjPozos&&gjPozos.getBounds().isValid()?gjPozos.getBounds():null;
+    const bounds=bA&&bP?bA.extend(bP):(bA||bP);
+    if(bounds)map.fitBounds(bounds,{padding:[25,25],maxZoom:10});
+  }
+
+  $('detail').innerHTML=rnSubtabs('ambos')+`
+    <div class="legend-bar">
+      <button type="button" onclick="setRnOverlayMode('both')" style="color:${rnOverlayMode==='both'?'#fff':'var(--mut)'}">Áreas + Pozos</button>
+      <button type="button" onclick="setRnOverlayMode('areas')" style="color:${rnOverlayMode==='areas'?'#f4b544':'var(--mut)'}"><i class="dot-lg" style="background:#f4b544"></i>Áreas (${areasFiltered.length} · ${areasGeo.length} en mapa)</button>
+      <button type="button" onclick="setRnOverlayMode('pozos')" style="color:${rnOverlayMode==='pozos'?'#24d6d0':'var(--mut)'}"><i class="dot-lg" style="background:#24d6d0"></i>Pozos (${pozosFiltered.length} · ${pozosGeo.length} en mapa)</button>
+      <span><i class="dot-lg" style="background:var(--mut)"></i>Sin ubicación en mapa (${sinGeoTotal})</span>
+    </div>
+    <div class="banner"><b>RÍO NEGRO · ÁREAS Y POZOS EN MAPA</b><small>${areasGeo.length+pozosGeo.length} CON UBICACIÓN EN MAPA · ${sinGeoTotal} SIN UBICACIÓN EN MAPA</small></div>
+    <div class="loading">Tocá un marcador de área o de pozo en el mapa para ver su ficha detallada y telemetría satelital.</div>
+  `;
+}
+
+async function openRioNegroDuctos(){
+  const seq=++rnReqSeq;
+  statsSeq++;satSeq++;heatSeq++;wxSeq++;setStatsLayout(false);wellMode=false;current='rnDuctos';
+  $('modal').classList.add('open');
+  $('title').textContent='RÍO NEGRO · DUCTOS RES. 319/93';
+  $('layer').textContent='DUCTOS RÍO NEGRO';
+  initMap();map.invalidateSize();
+  map.setView([-39.6,-67.8],7);
+  $('detail').innerHTML=rnSubtabs('ductos')+'<div class="loading">Consultando ductos oficiales en Río Negro…</div>';
+  try{
+    const r=await fetch(API+'/api/rionegro/ductos?limite=10000',{cache:'no-store'});
+    const j=await r.json();
+    if(seq!==rnReqSeq)return;
+    if(!r.ok||!j.ok)throw Error(j.error||'Sin respuesta');
+    raw=j.features||[];
+    $('layer').textContent=j.layer||'DUCTOS RES. 319';
+    buildCuencaFilters();renderCuencaLayer(true);
+  }catch(e){
+    if(seq!==rnReqSeq)return;
+    $('detail').innerHTML=rnSubtabs('ductos')+'<div class="loading err">'+esc(e.message)+'</div>';
+  }
+}
+
+async function loadRioNegroAreas(){
+  const seq=++rnReqSeq;
+  satSeq++;heatSeq++;wxSeq++;setStatsLayout(false);current='rnAreas';
+  $('title').textContent='RÍO NEGRO · ÁREAS PRODUCTIVAS (CAP. IV)';
+  $('layer').textContent='ÁREAS RÍO NEGRO';
+  map.setView([-39.2,-67.8],8);
+  $('detail').innerHTML=rnSubtabs('areas')+'<div class="loading">Cargando áreas de Río Negro…</div>';
+  try{
+    const r=await fetch(API+'/api/rionegro/areas',{cache:'no-store'}),j=await r.json();
+    if(seq!==rnReqSeq)return;
+    if(!r.ok||!j.ok)throw Error(j.error||'Sin respuesta');
+    raw=j.features||[];
+    $('layer').textContent=j.layer||'CAPÍTULO IV · RN';
+    buildCuencaFilters();renderCuencaLayer(true);
+  }catch(e){
+    if(seq!==rnReqSeq)return;
+    $('detail').innerHTML=rnSubtabs('areas')+'<div class="loading err">'+esc(e.message)+'</div>';
+  }
+}
+
+async function loadRioNegroPozos(){
+  const seq=++rnReqSeq;
+  satSeq++;heatSeq++;wxSeq++;setStatsLayout(false);current='rnPozos';
+  $('title').textContent='RÍO NEGRO · POZOS DECLARADOS (CAP. IV)';
+  $('layer').textContent='POZOS RÍO NEGRO';
+  map.setView([-39.2,-67.8],8);
+  $('detail').innerHTML=rnSubtabs('pozos')+'<div class="loading">Cargando pozos declarados de Río Negro…</div>';
+  try{
+    const r=await fetch(API+'/api/rionegro/pozos?limite=2000',{cache:'no-store'}),j=await r.json();
+    if(seq!==rnReqSeq)return;
+    if(!r.ok||!j.ok)throw Error(j.error||'Sin respuesta');
+    raw=j.features||[];
+    $('layer').textContent=j.layer||'CAPÍTULO IV · RN';
+    buildCuencaFilters();renderCuencaLayer(true);
+  }catch(e){
+    if(seq!==rnReqSeq)return;
+    $('detail').innerHTML=rnSubtabs('pozos')+'<div class="loading err">'+esc(e.message)+'</div>';
+  }
+}
+
+function props(f){return f.properties||{}}
+function titleOf(p){return p.WELL_NAME||p.SIGLA_NACION||p.NOMBRE||p.nombre||p.nombre_tramo||p.ducto||p.LOC_NOMBRE||p.YACIMIENTO||p.OPERADOR||p.CAPA||'Elemento GIS'}
+function normOp(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase().replace(/\s+/g,' ')}
+function operatorOf(p){
+  if(!p||typeof p!=='object')return'';
+  const rawOp=p.OPERADOR??p.operador??p.OPERADORA??p.operadora??p.empresa_informante??p.EMPRESA_INFORMANTE??p.EMPRESA??p.empresa??p.TITULAR??p.titular??p.Operador25??'';
+  return String(rawOp).trim().replace(/\s+/g,' ');
+}
+function locGroupOf(p){return String(p.LOC_TIPO||p.LOC_AGRUPA||p.CAPA||'').trim().replace(/\s+/g,' ')}
+
+function buildGroups(){
+  const mapOps=new Map();
+  for(const f of raw){
+    const label=current==='locaciones'?locGroupOf(props(f)):operatorOf(props(f));
+    const key=normOp(label);
+    if(key&&!mapOps.has(key))mapOps.set(key,label);
+  }
+  const sorted=[...mapOps.entries()].sort((a,b)=>a[1].localeCompare(b[1],'es'));
+  $('group').innerHTML='<option value="">'+(current==='locaciones'?'Todos los tipos':'Todas las operadoras')+'</option>'+sorted.map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');
+  $('search').value='';
+}
+
+$('search').oninput=()=>{
+  if(current==='rnAmbos'){renderRioNegroCombined(false);return}
+  ['mendozaAreas','mendozaPozos','mendozaDuctos','mendozaPlantas','rnDuctos','rnAreas','rnPozos'].includes(current)?renderCuencaLayer(false):render(false);
+};
+$('group').onchange=()=>{
+  if(current==='rnAmbos'){renderRioNegroCombined(false);return}
+  ['mendozaAreas','mendozaPozos','mendozaDuctos','mendozaPlantas','rnDuctos','rnAreas','rnPozos'].includes(current)?renderCuencaLayer(false):render(false);
+};
+function setPlantasFilter(f){plantasFilter=f;render(false)}
+function setMzaPlantasFilter(f){mzaPlantasFilter=f;renderCuencaLayer(false)}
+
+function render(fit){
+  initMap();
+  if(!map.hasLayer(groupLayer))groupLayer.addTo(map);
+  groupLayer.clearLayers();
+  const q=$('search').value.trim().toLowerCase(),g=$('group').value;
+  const list=raw.filter(f=>{
+    const p=props(f);
+    const opKey=current==='locaciones'?normOp(locGroupOf(p)):normOp(operatorOf(p));
+    return(!g||opKey===g)&&(!q||Object.values(p).some(v=>String(v||'').toLowerCase().includes(q)));
+  });
+  $('count').textContent=list.length+' ELEMENTOS';
+
+  const cleanTxt=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const isMedicion=p=>{
+    const cap=cleanTxt(p.CAPA);
+    const tipo=cleanTxt(p.TIPO_INST||p.TIPO||p.INSTALACIO);
+    return cap.includes('medicion')||cap.includes('punto')||tipo.includes('medic');
+  };
+
+  const allInst=current==='plantas'?list.filter(f=>!isMedicion(props(f))):list;
+  const allMed=current==='plantas'?list.filter(f=>isMedicion(props(f))):[];
+  const instList=current==='plantas'&&plantasFilter==='med'?[]:allInst;
+  const medList=current==='plantas'&&plantasFilter==='inst'?[]:allMed;
+
+  const instRenderer=L.canvas({padding:0.5});
+  const medRenderer=L.canvas({padding:0.5});
+
+  const makeGeo=(items,forceMed,renderer)=>L.geoJSON({type:'FeatureCollection',features:items},{
+    renderer,
+    style:f=>{
+      const p=props(f),gas=/GAS/.test(String(p.FLUIDO||p.TIPO||'').toUpperCase());
+      return{color:gas?'#f4b544':'#24d6d0',weight:current==='ductos'?3:2,fillColor:'#24d6d0',fillOpacity:.15};
+    },
+    pointToLayer:(f,ll)=>{
+      const med=current==='plantas'&&forceMed;
+      return L.circleMarker(ll,{
+        interactive:true,renderer,radius:med?6:5,
+        color:med?'#071018':'#ffffff',weight:med?1.5:1,
+        fillColor:med?'#ff9f1c':'#24d6d0',fillOpacity:1
+      });
+    },
+    onEachFeature:(f,l)=>{
+      const p=props(f);
+      if(current==='plantas'||current==='ductos')l.bindTooltip(esc(titleOf(p)));
+      attachPointerCursor(l);
+      l.on('click',()=>show(f));
+    }
+  });
+
+  const gjInst=instList.length?makeGeo(instList,false,instRenderer).addTo(groupLayer):null;
+  const gjMed=medList.length?makeGeo(medList,true,medRenderer).addTo(groupLayer):null;
+  if(gjMed)gjMed.bringToFront();
+
+  if(fit){
+    map.invalidateSize();
+    const b1=gjInst&&gjInst.getBounds().isValid()?gjInst.getBounds():null;
+    const b2=gjMed&&gjMed.getBounds().isValid()?gjMed.getBounds():null;
+    const bounds=b1&&b2?b1.extend(b2):(b1||b2);
+    if(bounds)map.fitBounds(bounds,{padding:[30,30],maxZoom:12});
+  }
+
+  if(current==='plantas'){
+    $('detail').innerHTML=`<div class="legend-bar">
+      <button type="button" onclick="setPlantasFilter('all')" style="color:${plantasFilter==='all'?'#fff':'var(--mut)'}">Todos (${list.length})</button>
+      <button type="button" onclick="setPlantasFilter('inst')" style="color:${plantasFilter==='inst'?'#24d6d0':'var(--mut)'}"><i class="dot-lg" style="background:#24d6d0"></i>Instalaciones (${allInst.length})</button>
+      <button type="button" onclick="setPlantasFilter('med')" style="color:${plantasFilter==='med'?'#ff9f1c':'var(--mut)'}"><i class="dot-lg" style="background:#ff9f1c"></i>Medición (${allMed.length})</button>
+    </div><div class="loading">Seleccioná una planta, batería o punto de medición en el mapa.</div>`;
+    return;
+  }
+  if(current==='ductos'){
+    const nGas=list.filter(f=>/GAS/.test(String((f.properties||{}).FLUIDO||(f.properties||{}).TIPO||'').toUpperCase())).length;
+    const nOther=list.length-nGas;
+    $('detail').innerHTML=`<div class="legend-bar"><span><i class="dot-lg" style="background:#f4b544"></i>Gas (${nGas})</span><span><i class="dot-lg" style="background:#24d6d0"></i>Oil / Otros (${nOther})</span><span>Total: ${list.length}</span></div><div class="loading">Seleccioná un ducto o línea de conducción en el mapa para ver todos sus datos.</div>`;
+    return;
+  }
+  $('detail').innerHTML='<div class="loading">Selecciona un elemento en el mapa.</div>';
+}
+
+function row(k,v){if(v===null||v===undefined||String(v).trim()===''||String(v).trim()==='0')return'';return`<div class="row"><span>${esc(k)}</span><b title="${esc(v)}">${esc(v)}</b></div>`}
+function formatNum(v){return Number(v).toLocaleString('es-AR',{maximumFractionDigits:2})}
+function stamp(v){if(!v)return'Sin dato';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('es-AR')}
+
+async function show(f){
+  const p={...props(f)},t=titleOf(p),sub=[p.ID_NQN,p.ID_DUCTO,p.LOC_ID,p.CAPA].filter(Boolean).join(' · ');
+  const coords=extractLatLon(f.geometry,p);
+  const satHtml=satBlockHtml(coords,t);
+
+  if(current==='areas'){
+    const keys=[['ID Neuquén',p.ID_NQN],['Nombre',p.NOMBRE],['Bloque',p.BLOQUE],['Tipo de área',p.TIPO_AREA||p.TIPO],['Titular',p.TITULAR],['Operador',p.OPERADOR],['Superficie legal',p.SUP_LEGAL||p.SUPERFICIE],['Participación',p.PARTICIPACION],['Tipo de contrato',p.TIPO_CONTRATO],['Norma legal',p.NORMA_LEGAL],['Inicio contrato',p.INICIO_CONTRATO],['Fin contrato',p.FIN_CONTRATO],['Mensura',p.MENSURA],['Observaciones',p.OBSERVACIONES]];
+    $('detail').innerHTML=`<div class="banner"><b>${esc(t)}</b><small>${esc(sub||'ÁREA GIS · NEUQUÉN')}</small></div><div class="kv">${keys.map(x=>row(...x)).join('')}</div>${satHtml}<div id="areaProd" class="prod"><div class="loading">Consultando producción real del área…</div></div>`;
+    await Promise.all([loadArea(p.NOMBRE||p.AREA||p.BLOQUE||t),loadSatelitePanel(coords)]);
+    return;
+  }
+  if(current==='plantas'){
+    const tipo=p.TIPO_INST||p.TIPO||p.CAPA||'Instalación';
+    const oper=operatorOf(p)||'Sin dato';
+    const areaName=p.AREA||p.CONCESION||p.YACIMIENTO||'';
+    const entries=Object.entries(p).filter(([,v])=>v!==null&&v!==''&&String(v).trim()!=='');
+    $('detail').innerHTML=`<div class="banner"><b>${esc(t)}</b><small>${esc(sub||'PLANTA / INSTALACIÓN · NEUQUÉN')}</small></div><div class="metrics" style="margin-bottom:10px"><div class="metric"><span>TIPO</span><strong class="c" title="${esc(tipo)}">${esc(tipo)}</strong></div><div class="metric"><span>OPERADOR</span><strong title="${esc(oper)}">${esc(oper)}</strong></div><div class="metric"><span>ÁREA</span><strong class="a" title="${esc(areaName||'Sin dato')}">${esc(areaName||'Sin dato')}</strong></div></div><div class="kv">${entries.map(([k,v])=>row(k,v)).join('')}</div>${satHtml}${areaName?`<div id="areaProd" class="prod"><div class="loading">Consultando producción real del área ${esc(areaName)}…</div></div>`:''}`;
+    await Promise.all([areaName?loadArea(areaName):Promise.resolve(),loadSatelitePanel(coords)]);
+    return;
+  }
+  if(current==='ductos'){
+    const desde=p.DESDE||p.ORIGEN||'',hasta=p.HASTA||p.DESTINO||'',recibe=p.RECIBE_DE||p.RECIBE||'',entrega=p.ENTREGA_A||p.ENTREGA||'';
+    const diam=p.DIAMETRO||p.DIAM||'',esp=p.ESPESOR||p.ESP||'',mat=p.MATERIAL||p.MAT||'',tend=p.TENDIDO||'',prof=p.PROFUNDIDAD||p.PROF||'';
+    const allEntries=Object.entries(p).filter(([,v])=>v!==null&&v!==''&&String(v).trim()!==''&&String(v).trim()!=='0');
+    $('detail').innerHTML=`<div class="banner"><b>${esc(t)}</b><small>${esc(sub||'DUCTO / LÍNEA · GIS NEUQUÉN')}</small></div><div class="metrics"><div class="metric"><span>OPERADOR</span><strong title="${esc(operatorOf(p)||'Sin dato')}">${esc(operatorOf(p)||'Sin dato')}</strong><small>${esc(p.CAPA||'')}</small></div><div class="metric"><span>FLUIDO</span><strong class="c">${esc(p.FLUIDO||'Sin dato')}</strong><small>${esc(p.TIPO||'Sin dato')}</small></div><div class="metric"><span>DIÁMETRO / ESP.</span><strong class="a">${esc(diam||'—')}</strong><small>${esc(esp?('Esp: '+esp):'Sin espesor')}</small></div></div>${(desde||hasta||recibe||entrega)?`<div class="route-box">${(desde||hasta)?`<div><span>RECORRIDO</span><b>${esc(desde||'—')} → ${esc(hasta||'—')}</b></div>`:''}${(recibe||entrega)?`<div><span>CONEXIÓN</span><b>${esc(recibe||'—')} → ${esc(entrega||'—')}</b></div>`:''}</div>`:''}${satHtml}<div class="duct-grid">${[row('Concesión',p.CONCESION),row('Otorgado',p.OTORGADO),row('Tramo',p.TRAMO),row('Material',mat),row('Tendido',tend),row('Profundidad',prof),row('Rev. exterior',p.REVESTIMIENTO_EXTERIOR||p.REV_EXT),row('Rev. interior',p.REVESTIMIENTO_INTERIOR||p.REV_INT),row('Estado',p.ESTADO),row('Longitud (m)',p.LONGITUD_M||p.LARGO||p.LONGITUD)].join('')}</div><div class="prod" style="margin-top:10px"><div class="prod-head"><b>TODOS LOS CAMPOS (${allEntries.length})</b><span>GIS OFICIAL</span></div><div class="kv">${allEntries.map(([k,v])=>row(k,v)).join('')}</div></div>`;
+    await loadSatelitePanel(coords);
+    return;
+  }
+  if(wellMode){showWell(p,coords);return}
+  let entries=Object.entries(p).filter(([,v])=>v!==null&&v!==''&&String(v).trim()!=='');
+  $('detail').innerHTML=`<div class="banner"><b>${esc(t)}</b><small>${esc(sub||'GIS · NEUQUÉN')}</small></div><div class="kv">${entries.map(([k,v])=>row(k,v)).join('')}</div>${satHtml}`;
+  await loadSatelitePanel(coords);
+}
+
+async function loadArea(name){const box=$('areaProd');if(!box)return;try{const r=await fetch(API+'/api/produccion/areas?area='+encodeURIComponent(name),{cache:'no-store'}),j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Error');const a=j.area;if(!a||!a.periodo){box.innerHTML='<div class="loading">Sin declaraciones asociadas a esta área.</div>';return}box.innerHTML=`<div class="prod-head"><b>PRODUCCIÓN DEL ÁREA</b><span>${esc(a.periodo)}</span></div><div class="metrics"><div class="metric"><span>PETRÓLEO</span><strong class="c">${formatNum(a.petroleo_m3)}</strong><small>m³/mes</small></div><div class="metric"><span>GAS</span><strong>${formatNum(a.gas_miles_m3)}</strong><small>miles m³/mes</small></div><div class="metric"><span>AGUA</span><strong>${formatNum(a.agua_m3)}</strong><small>m³/mes</small></div></div><div class="prod-foot"><b>${formatNum(a.cantidad_pozos)} pozos incluidos</b><br>Operadora/s: ${esc((a.empresas||[]).join(', ')||'Sin dato')}<br>Actualización de fuente: ${esc(stamp(a.fecha_actualizacion))}<br>Fuente: ${esc(a.fuente||j.recurso||'Capítulo IV')}</div>`}catch(e){if(box)box.innerHTML='<div class="loading err">'+esc(e.message)+'</div>'}}
+
+async function showWell(p,coords=null){
+  const name=p.WELL_NAME||p.UWI_NQN||'Pozo seleccionado';
+  $('detail').innerHTML=`<div class="banner"><b class="well-name">${esc(name)}</b><small>${esc(p.YACIMIENTO||p.FIELD_NAME||'GIS NEUQUÉN')} · ${esc(operatorOf(p)||'Sin operadora')}</small></div><div id="wellProd" class="prod"><div class="loading">Consultando producción declarada…</div></div>${satBlockHtml(coords,name)}<div class="kv">${[['UWI Neuquén',p.UWI_NQN],['UWI Nación',p.UWI_SEN],['Estado',p.ESTADO_GIS],['Operadora',p.OPERADOR],['Área',p.AREA_LEGAL],['Yacimiento',p.YACIMIENTO],['Formación',p.FORM_PROD],['Reservorio',p.RESERVORIO],['Profundidad',p.PROFUNDIDAD_MEDIDA],['Sistema extracción',p.SIST_EXTRACCION]].map(x=>row(...x)).join('')}</div>`;
+  loadSatelitePanel(coords);
+  const sigla=p.WELL_NAME||p.SIGLA_NACION||'',id=p.UWI_SEN||'';
+  try{
+    const qs=new URLSearchParams();if(sigla)qs.set('sigla',sigla);if(id)qs.set('idpozo',id);
+    const r=await fetch(API+'/api/produccion?'+qs),j=await r.json(),a=j.ultimo_mes;
+    if(!a)throw Error('Sin declaración productiva');
+    if(!$('wellProd'))return;
+    $('wellProd').innerHTML=`<div class="prod-head"><b>PRODUCCIÓN DECLARADA</b><span>${String(a.mes).padStart(2,'0')}/${a.anio}</span></div><div class="metrics"><div class="metric"><span>PETRÓLEO</span><strong class="c">${formatNum(a.prod_pet)}</strong><small>m³/mes</small></div><div class="metric"><span>GAS</span><strong>${formatNum(a.prod_gas)}</strong><small>miles m³/mes</small></div><div class="metric"><span>AGUA</span><strong>${formatNum(a.prod_agua)}</strong><small>m³/mes</small></div></div><div class="prod-foot">Empresa declarada: ${esc(a.empresa||'Sin dato')} · Estado: ${esc(a.tipoestado||'Sin dato')} · TEF: ${esc(a.tef||'Sin dato')}</div>`;
+  }catch(e){
+    if($('wellProd'))$('wellProd').innerHTML='<div class="loading err">'+esc(e.message)+'</div>';
+  }
+}
+
+function fmtDelta(pct, diffStr, refPeriod){
+  if(pct===null||pct===undefined||!Number.isFinite(Number(pct)))return'<small class="delta-flat">Sin mes previo para comparar</small>';
+  const n=Number(pct),cls=n>0?'delta-up':(n<0?'delta-down':'delta-flat'),arrow=n>0?'▲':(n<0?'▼':'•'),sign=n>0?'+':'';
+  return`<small class="${cls}">${arrow} ${sign}${formatNum(n)}% (${diffStr}) vs ${esc(refPeriod||'')}</small>`;
+}
+
+function renderSerie12mSvg(serie, isGas){
+  if(!serie||!serie.length)return'<div class="loading">Sin serie mensual disponible.</div>';
+  const vals=serie.map(x=>Number(isGas?x.gas_miles_m3:x.petroleo_mbbl_d)||0);
+  const unit=isGas?'Mm³':'Mbbl/d';
+  const w=900,h=150,padL=58,padR=24,padT=16,padB=24;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const dataMax=Math.max(...vals,1);
+  const minV=0;
+  const maxV=dataMax*1.12;
+  const span=Math.max(maxV-minV,1);
+  const pts=serie.map((m,i)=>{
+    const x=padL+(serie.length===1?plotW/2:(i/(serie.length-1))*plotW);
+    const v=vals[i];
+    const y=padT+plotH-(((v-minV)/span)*plotH);
+    const improved=isGas?m.mejoro_gas:m.mejoro_pet;
+    return{x,y,v,m,improved};
+  });
+  const poly=pts.map(p=>`${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaD=`M ${pts[0].x.toFixed(1)},${(padT+plotH).toFixed(1)} `+pts.map(p=>`L ${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')+` L ${pts[pts.length-1].x.toFixed(1)},${(padT+plotH).toFixed(1)} Z`;
+  const strokeColor=isGas?'#31d67b':'#24d6d0';
+  const fillColor=isGas?'rgba(49,214,123,.14)':'rgba(36,214,208,.14)';
+  const gridLines=[0,.5,1].map(t=>{
+    const gy=padT+plotH*(1-t);
+    const gv=minV+span*t;
+    return`<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w-padR}" y2="${gy.toFixed(1)}" stroke="#1f3545" stroke-dasharray="3 3" stroke-width="1"/><text x="${padL-8}" y="${(gy+3).toFixed(1)}" fill="#7f9aaa" font-size="9.5" text-anchor="end">${formatNum(gv)}</text>`;
+  }).join('');
+  const circles=pts.map(p=>{
+    const dotCol=p.improved===true?'#31d67b':(p.improved===false?'#ff5e68':strokeColor);
+    const varPct=isGas?p.m.variacion_gas_pct:p.m.variacion_pet_pct;
+    const varTip=varPct!==null&&varPct!==undefined?` (${varPct>0?'+':''}${varPct}% vs mes ant.)`:'';
+    return`<g><title>${esc(p.m.periodo)}: ${formatNum(p.v)} ${unit}${esc(varTip)}</title><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${dotCol}" stroke="#071018" stroke-width="1.5"/><text x="${p.x.toFixed(1)}" y="${h-6}" fill="#7f9aaa" font-size="9" text-anchor="middle">${esc(p.m.periodo)}</text></g>`;
+  }).join('');
+  const last=pts[pts.length-1];
+  const lastPct=isGas?last.m.variacion_gas_pct:last.m.variacion_pet_pct;
+  const lastCls=lastPct>0?'delta-up':(lastPct<0?'delta-down':'delta-flat');
+  const lastTxt=lastPct===null||lastPct===undefined?'Sin mes previo':`${lastPct>0?'▲ +':'▼ '}${formatNum(lastPct)}% vs mes ant.`;
+  return`<div class="chart-wrap"><svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Gráfica últimos meses">${gridLines}<path d="${areaD}" fill="${fillColor}"/><polyline fill="none" stroke="${strokeColor}" stroke-width="2.4" points="${poly}"/>${circles}</svg></div><div class="prod-foot" style="display:flex;justify-content:space-between;gap:12px;margin-top:4px"><span>Último punto (${esc(last.m.periodo)}): <b>${formatNum(last.v)} ${esc(unit)}</b> · <span class="${lastCls}">${lastTxt}</span></span><span>Eje real desde 0 · Pasá el cursor sobre un punto para ver el detalle</span></div>`;
+}
+
+function sortRankingDesc(items, valKey){
+  return (items||[]).slice().sort((a,b)=>(Number(b?.[valKey])||0)-(Number(a?.[valKey])||0));
+}
+
+function inferBasinFromSigla(sigla,data){
+  if(data?.filtros?.provincia)return data.filtros.provincia;
+  if(data?.filtros?.cuenca)return `Cuenca ${data.filtros.cuenca}`;
+  const s=String(sigla||'').toUpperCase();
+  if(s.includes('.NQ.')||s.includes('NEUQU'))return 'Cuenca Neuquina';
+  if(s.includes('.MD.')||s.includes('.MZ.')||s.includes('CUYAN'))return 'Cuenca Cuyana';
+  if(s.includes('.RN.')||s.includes('RIO NEGRO'))return 'Río Negro';
+  if(s.includes('.MA.')||s.includes('AUSTRAL'))return 'Cuenca Austral';
+  if(s.includes('.CH.')||s.includes('SAN JORGE'))return 'Golfo San Jorge';
+  return 'Argentina (Cap. IV)';
+}
+
+function getComparePool(data,type,isGas){
+  if(!data)return[];
+  const scopeLabel=data?.filtros?.provincia||(data?.filtros?.cuenca?`Cuenca ${data.filtros.cuenca}`:'Argentina (Todas)');
+  if(type==='areas'){
+    const key=isGas?'gas_miles_m3':'petroleo_mbbl_d';
+    const unit=isGas?'Mm³':'Mbbl/d';
+    const list=isGas?(data.ranking_areas_gas||data.ranking_areas||[]):(data.ranking_areas_oil||data.ranking_areas||[]);
+    return sortRankingDesc(list,key).map(x=>({
+      name:x.area,
+      val:Number(x[key])||0,
+      unit,
+      cuenca:scopeLabel,
+      empresa:'',
+      area:x.area,
+      extra:`${scopeLabel} · ${x.pozos_activos||0} pozos activos`
+    }));
+  }
+  if(type==='pozos'){
+    const key=isGas?'gas_miles_m3':'petroleo_bbl_d';
+    const unit=isGas?'Mm³':'bbl/d';
+    const list=isGas?(data.ranking_pozos_gas||[]):(data.ranking_pozos_oil||[]);
+    return sortRankingDesc(list,key).map(x=>{
+      const cu=inferBasinFromSigla(x.sigla,data);
+      const op=x.empresa||'Operadora s/d';
+      const ar=x.area||'Área s/d';
+      return{
+        name:x.sigla,
+        val:Number(x[key])||0,
+        unit,
+        cuenca:cu,
+        empresa:op,
+        area:ar,
+        extra:`Op: ${op} · ${ar} (${cu})`
+      };
+    });
+  }
+  const key=isGas?'gas_miles_m3':'petroleo_mbbl_d';
+  const unit=isGas?'Mm³':'Mbbl/d';
+  const list=isGas?(data.ranking_empresas_gas||data.ranking_empresas||[]):(data.ranking_empresas_oil||data.ranking_empresas||[]);
+  return sortRankingDesc(list,key).map(x=>({
+    name:x.empresa,
+    val:Number(x[key])||0,
+    unit,
+    cuenca:scopeLabel,
+    empresa:x.empresa,
+    area:'',
+    extra:`${scopeLabel} · ${x.pozos_activos||0} pozos activos`
+  }));
+}
+
+function renderCompareBarsSvg(serie12,totSerie,a,b,isGas){
+  if(!serie12||!serie12.length)return'';
+  const rows=serie12.map(m=>{
+    const baseTot=Number(isGas?m.gas_miles_m3:m.petroleo_mbbl_d)||0;
+    const ratioScale=totSerie>0?(baseTot/totSerie):1;
+    return{
+      periodo:m.periodo,
+      vA:Number((a.val*ratioScale).toFixed(2)),
+      vB:Number((b.val*ratioScale).toFixed(2))
+    };
+  });
+
+  const w=900,h=185,padL=60,padR=20,padT=20,padB=28;
+  const plotW=w-padL-padR,plotH=h-padT-padB;
+  const maxVal=Math.max(...rows.flatMap(r=>[r.vA,r.vB]),1)*1.14;
+  const baseY=padT+plotH;
+  const groupW=plotW/rows.length;
+  const barW=Math.min(28,Math.max(9,groupW*0.34));
+  const gap=Math.max(3,barW*0.2);
+
+  const grid=[0,0.5,1].map(t=>{
+    const gy=padT+plotH*(1-t);
+    const gv=maxVal*t;
+    return`<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w-padR}" y2="${gy.toFixed(1)}" stroke="#1f3545" stroke-dasharray="3 3" stroke-width="1"/>
+      <text x="${padL-8}" y="${(gy+3).toFixed(1)}" fill="#7f9aaa" font-size="9" text-anchor="end">${formatNum(gv)}</text>`;
+  }).join('');
+
+  const bars=rows.map((r,i)=>{
+    const cx=padL+((i+0.5)*groupW);
+    const hA=Math.max(2,(r.vA/maxVal)*plotH);
+    const hB=Math.max(2,(r.vB/maxVal)*plotH);
+    const xA=cx-gap/2-barW;
+    const xB=cx+gap/2;
+    const yA=baseY-hA;
+    const yB=baseY-hB;
+    return`<g>
+      <title>${esc(r.periodo)} · A (${esc(a.name)}): ${formatNum(r.vA)} ${esc(a.unit)} | B (${esc(b.name)}): ${formatNum(r.vB)} ${esc(b.unit)}</title>
+      <rect x="${xA.toFixed(1)}" y="${yA.toFixed(1)}" width="${barW.toFixed(1)}" height="${hA.toFixed(1)}" rx="3" fill="#24d6d0" opacity=".94"/>
+      <text x="${(xA+barW/2).toFixed(1)}" y="${(yA-4).toFixed(1)}" fill="#24d6d0" font-size="7.8" text-anchor="middle">${formatNum(r.vA)}</text>
+      <rect x="${xB.toFixed(1)}" y="${yB.toFixed(1)}" width="${barW.toFixed(1)}" height="${hB.toFixed(1)}" rx="3" fill="#f4b544" opacity=".94"/>
+      <text x="${(xB+barW/2).toFixed(1)}" y="${(yB-4).toFixed(1)}" fill="#f4b544" font-size="7.8" text-anchor="middle">${formatNum(r.vB)}</text>
+      <text x="${cx.toFixed(1)}" y="${(h-6).toFixed(1)}" fill="#7f9aaa" font-size="8.8" text-anchor="middle">${esc(r.periodo)}</text>
+    </g>`;
+  }).join('');
+
+  return`<div class="chart-wrap" style="margin-top:10px"><svg class="chart-svg" style="height:185px" viewBox="0 0 ${w} ${h}" role="img" aria-label="Comparación de barras lado a lado">${grid}${bars}</svg></div>
+  <div class="prod-foot" style="display:flex;justify-content:space-between;gap:12px">
+    <span><i class="dot-lg" style="background:#24d6d0"></i> <b>${esc(a.name)}</b> (${esc(a.unit)})</span>
+    <span><i class="dot-lg" style="background:#f4b544"></i> <b>${esc(b.name)}</b> (${esc(b.unit)})</span>
+  </div>`;
+}
+
+function renderCompareABHtml(data,isGas){
+  if(!statsCompareAB)return'';
+  const pool=getComparePool(data,abType,isGas);
+  const typeLabel=abType==='areas'?'ÁREAS':(abType==='pozos'?'POZOS':'OPERADORAS');
+  if(!pool.length){
+    return`<div class="chart-card"><div class="loading">Sin datos de ${typeLabel.toLowerCase()} para comparar en este filtro.</div></div>`;
+  }
+  if(!abItemA||!pool.some(x=>x.name===abItemA))abItemA=pool[0].name;
+  if(!abItemB||!pool.some(x=>x.name===abItemB))abItemB=(pool[1]||pool[0]).name;
+
+  const a=pool.find(x=>x.name===abItemA)||pool[0];
+  const b=pool.find(x=>x.name===abItemB)||(pool[1]||pool[0]);
+  const maxAB=Math.max(a.val,b.val,1);
+  const pctA=Math.max(2,(a.val/maxAB)*100);
+  const pctB=Math.max(2,(b.val/maxAB)*100);
+  const diffAbs=Math.abs(a.val-b.val);
+  const ratio=b.val>0?`${formatNum(a.val/b.val)}x`:'—';
+  const leader=a.val===b.val?'Empate':(a.val>b.val?a.name:b.name);
+  const optsA=pool.map(x=>`<option value="${esc(x.name)}"${x.name===a.name?' selected':''}>${esc(x.name)} (${formatNum(x.val)} ${esc(x.unit)})</option>`).join('');
+  const optsB=pool.map(x=>`<option value="${esc(x.name)}"${x.name===b.name?' selected':''}>${esc(x.name)} (${formatNum(x.val)} ${esc(x.unit)})</option>`).join('');
+  const totSerie=isGas?(data.resumen_mes?.gas_miles_m3||1):(data.resumen_mes?.petroleo_mbbl_d||1);
+
+  return`
+    <div class="chart-card">
+      <div class="stat-title">
+        <b>COMPARATIVA DIRECTA · ${typeLabel} (${isGas?'GAS':'OIL'}) · ESCALA REAL UNIFICADA</b>
+        <span>PERÍODO ${esc(data.periodo?.label||'')}</span>
+      </div>
+      <div class="filters" style="grid-template-columns:150px 1fr 1fr;margin-bottom:10px">
+        <select onchange="abType=this.value;abItemA='';abItemB='';paintEstadisticas()">
+          <option value="empresas"${abType==='empresas'?' selected':''}>Operadoras</option>
+          <option value="areas"${abType==='areas'?' selected':''}>Áreas</option>
+          <option value="pozos"${abType==='pozos'?' selected':''}>Pozos (Top)</option>
+        </select>
+        <select onchange="abItemA=this.value;paintEstadisticas()">${optsA}</select>
+        <select onchange="abItemB=this.value;paintEstadisticas()">${optsB}</select>
+      </div>
+      <div class="cmp-grid">
+        <div>
+          <div class="metrics" style="margin-bottom:10px">
+            <div class="metric"><span>A · ${esc(a.name)}</span><strong class="c">${formatNum(a.val)}</strong><small>${esc(a.unit)} · ${esc(a.extra)}</small></div>
+            <div class="metric"><span>B · ${esc(b.name)}</span><strong class="a">${formatNum(b.val)}</strong><small>${esc(b.unit)} · ${esc(b.extra)}</small></div>
+            <div class="metric"><span>BRECHA REAL (|A - B|)</span><strong>${formatNum(diffAbs)}</strong><small>${esc(a.unit)} · Ratio A/B: ${ratio} · Lidera: ${esc(leader)}</small></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top"><b>A: ${esc(a.name)}</b><span>${formatNum(a.val)} ${esc(a.unit)}</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pctA.toFixed(1)}%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-top"><b>B: ${esc(b.name)}</b><span>${formatNum(b.val)} ${esc(b.unit)}</span></div>
+            <div class="bar-track"><div class="bar-fill a" style="width:${pctB.toFixed(1)}%"></div></div>
+          </div>
+          ${renderCompareBarsSvg(data.serie_12m||[],totSerie,a,b,isGas)}
+        </div>
+        <div class="stats-panel">
+          <div class="stat-title"><b>ZONA &amp; METADATOS</b><span>CAP. IV</span></div>
+          <div class="kv">
+            <div class="row"><span>Cuenca / Zona A</span><b>${esc(a.cuenca||'—')}${a.area?' · '+esc(a.area):''}</b></div>
+            <div class="row"><span>Cuenca / Zona B</span><b>${esc(b.cuenca||'—')}${b.area?' · '+esc(b.area):''}</b></div>
+            ${a.empresa?`<div class="row"><span>Operadora A</span><b>${esc(a.empresa)}</b></div>`:''}
+            ${b.empresa?`<div class="row"><span>Operadora B</span><b>${esc(b.empresa)}</b></div>`:''}
+          </div>
+          <div class="prod-foot" style="margin-top:8px">
+            <b>Lectura de escala real:</b><br>
+            Ambas barras comparten el mismo eje desde <b>0</b> para reflejar la diferencia real de volumen entre <b>${esc(a.name)}</b> y <b>${esc(b.name)}</b>.<br><br>
+            En <b>Pozos</b> se listan los líderes del ranking nacional/regional de Capítulo IV para mantener respuesta inmediata.
           </div>
         </div>
       </div>
     </div>
-  </div>
+  `;
+}
 
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    let currentSector = 'vmSur';
+function renderBarsHtml(items,labelKey,valKey,unitSuffix,fillClass,limit=12,subFn=null){
+  const sorted=sortRankingDesc(items,valKey);
+  if(!sorted.length)return'<div class="loading">Sin datos en el período.</div>';
+  const slice=sorted.slice(0,limit);
+  const topMax=Math.max(...slice.map(x=>Number(x[valKey])||0),1);
+  return slice.map((it,idx)=>{
+    const v=Number(it[valKey])||0,pct=Math.max(2,Math.min(100,(v/topMax)*100));
+    const sub=subFn?subFn(it):'';
+    return`<div class="bar-item"><div class="bar-top"><b title="${esc(it[labelKey])}">${idx+1}. ${esc(it[labelKey])}</b><span>${formatNum(v)} ${esc(unitSuffix)}</span></div>${sub?`<div class="bar-sub">${esc(sub)}</div>`:''}<div class="bar-track"><div class="bar-fill ${fillClass||''}" style="width:${pct.toFixed(1)}%"></div></div></div>`;
+  }).join('');
+}
 
-    const map = L.map('map', {
-      zoomControl: false
-    }).setView([-38.32, -68.85], 11);
+function statsScopeKey(){return `${statsCuenca}|${statsProvincia||'ALL'}`}
+function setStatsFluid(mode){statsFluid=mode==='gas'?'gas':'oil';paintEstadisticas()}
+function setStatsScope(c,prov){statsCuenca=c;statsProvincia=prov||'';loadEstadisticasData()}
+function onStatsMonthChange(val){statsMonth=String(val||'').trim();loadEstadisticasData()}
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; CARTO | Territoria',
-      subdomains: 'abcd',
-      maxZoom: 18
-    }).addTo(map);
+function paintEstadisticas(){
+  if(current!=='estadisticas')return;
+  const scope=statsScopeKey();
+  const cacheKey=`${scope}|${statsMonth||'latest'}`;
+  const j=statsCache[cacheKey]||statsCache[`${scope}|latest`];
+  const curMonthVal=statsMonth||(j?.periodo?.anio&&j?.periodo?.mes?`${j.periodo.anio}-${String(j.periodo.mes).padStart(2,'0')}`:'');
+  const rawPeriodos=(statsCache[`${scope}|latest`]?.periodos_disponibles)||(j?.periodos_disponibles)||(j?.serie_12m||[]).map(m=>({
+    value:`${m.anio}-${String(m.mes).padStart(2,'0')}`,
+    label:m.periodo
+  }));
+  const mesesOpts=rawPeriodos.slice().reverse().map(m=>{
+    const sel=curMonthVal===m.value?' selected':'';
+    return`<option value="${esc(m.value)}"${sel}>${esc(m.label)}</option>`;
+  }).join('');
+  const fallbackOpt=curMonthVal?`<option value="${esc(curMonthVal)}" selected>${esc(curMonthVal.split('-').reverse().join('/'))}</option>`:'<option value="">Último mes</option>';
+  const monthControl=`<div class="month-picker"><label for="statsMonthSelect">MES/AÑO</label><select id="statsMonthSelect" onchange="onStatsMonthChange(this.value)">${mesesOpts||fallbackOpt}</select></div>`;
+  const toolbar=`<div class="stats-toolbar"><div class="stats-cuencas"><button type="button" class="${statsCuenca==='NEUQUINA'&&!statsProvincia?'active':''}" onclick="setStatsScope('NEUQUINA','')">CUENCA NEUQUINA</button><button type="button" class="${statsCuenca==='CUYANA'&&!statsProvincia?'active':''}" onclick="setStatsScope('CUYANA','')">CUENCA CUYANA</button><button type="button" class="${statsProvincia==='RIO NEGRO'?'active':''}" onclick="setStatsScope('TODAS','RIO NEGRO')">RÍO NEGRO</button><button type="button" class="${statsCuenca==='TODAS'&&!statsProvincia?'active':''}" onclick="setStatsScope('TODAS','')">ARGENTINA (TODAS)</button><button type="button" class="${statsCompareAB?'active':''}" onclick="statsCompareAB=!statsCompareAB;paintEstadisticas()">COMPARAR A vs B</button>${monthControl}</div><div class="fluid-switch" style="margin:0;min-width:200px"><button type="button" class="${statsFluid==='oil'?'active':''}" onclick="setStatsFluid('oil')">OIL</button><button type="button" class="${statsFluid==='gas'?'active':''}" onclick="setStatsFluid('gas')">GAS</button></div></div>`;
+  const activeData=statsCache[cacheKey];
+  if(!activeData){$('detail').innerHTML=toolbar+'<div class="loading">Calculando serie histórica, comparativa mensual y rankings…</div>';return}
+  if(!activeData.periodo){$('detail').innerHTML=toolbar+'<div class="loading err">Sin datos disponibles para el mes o jurisdicción seleccionada.</div>';return}
+  const m=activeData.resumen_mes||{},cmp=activeData.comparacion_mes_anterior||{},isGas=statsFluid==='gas';
+  const areaValKey=isGas?'gas_miles_m3':'petroleo_mbbl_d',areaUnit=isGas?'Mm³':'Mbbl/d';
+  const pozoValKey=isGas?'gas_miles_m3':'petroleo_bbl_d',pozoUnit=isGas?'Mm³':'bbl/d';
+  const areas=sortRankingDesc(isGas?(activeData.ranking_areas_gas||activeData.ranking_areas||[]):(activeData.ranking_areas_oil||activeData.ranking_areas||[]),areaValKey);
+  const emps=sortRankingDesc(isGas?(activeData.ranking_empresas_gas||activeData.ranking_empresas||[]):(activeData.ranking_empresas_oil||activeData.ranking_empresas||[]),areaValKey);
+  const pozos=sortRankingDesc(isGas?(activeData.ranking_pozos_gas||[]):(activeData.ranking_pozos_oil||[]),pozoValKey);
+  const petDiffStr=`${cmp.diferencia_mbbl_d>0?'+':''}${formatNum(cmp.diferencia_mbbl_d||0)} Mbbl/d`;
+  const gasDiffStr=`${cmp.diferencia_gas_miles_m3>0?'+':''}${formatNum(cmp.diferencia_gas_miles_m3||0)} Mm³`;
+  const tituloScope=statsProvincia==='RIO NEGRO'?'PROVINCIA DE RÍO NEGRO':(statsCuenca==='TODAS'?'ARGENTINA · TODAS LAS CUENCAS':'CUENCA '+statsCuenca);
+  $('detail').innerHTML=toolbar+`
+    <div class="banner"><b>${esc(tituloScope)} · PERÍODO ${esc(activeData.periodo.label)} (${isGas?'GAS':'OIL'})</b><small>SERIE DE ${(activeData.serie_12m||[]).length} MESES HASTA ${esc(activeData.periodo.label)} · COMPARATIVA VS MES ANTERIOR</small></div>
+    <div class="metrics">
+      <div class="metric"><span>PETRÓLEO (${esc(activeData.periodo.label)})</span><strong class="c">${formatNum(m.petroleo_mbbl_d)}</strong><small>Mbbl/d (${formatNum(m.petroleo_m3)} m³)</small>${fmtDelta(cmp.pct_mbbl_d??cmp.pct_pet,petDiffStr,cmp.periodo_anterior)}</div>
+      <div class="metric"><span>GAS (${esc(activeData.periodo.label)})</span><strong>${formatNum(m.gas_miles_m3)}</strong><small>miles m³/mes (Mm³)</small>${fmtDelta(cmp.pct_gas,gasDiffStr,cmp.periodo_anterior)}</div>
+      <div class="metric"><span>POZOS ACTIVOS</span><strong>${formatNum(isGas?(m.pozos_con_gas??m.pozos_con_petroleo):m.pozos_con_petroleo)}</strong><small>con prod. ${isGas?'gas':'oil'} &gt; 0</small><small class="delta-flat">Días del mes: ${esc(activeData.periodo.dias)}</small></div>
+    </div>
+    ${renderCompareABHtml(activeData,isGas)}
+    <div class="chart-card">
+      <div class="stat-title"><b>EVOLUCIÓN ÚLTIMOS ${(activeData.serie_12m||[]).length} MESES · ${isGas?'GAS (Mm³)':'PETRÓLEO (Mbbl/d)'}</b><span>VERDE = SUBIÓ · ROJO = BAJÓ</span></div>
+      ${renderSerie12mSvg(activeData.serie_12m||[],isGas)}
+    </div>
+    <div class="stats-grid">
+      <div class="stats-panel"><div class="stat-title"><b>TOP ÁREAS (${isGas?'GAS':'OIL'})</b><span>${esc(areaUnit)}</span></div>${renderBarsHtml(areas,'area',areaValKey,areaUnit,isGas?'g':'',12)}</div>
+      <div class="stats-panel"><div class="stat-title"><b>TOP OPERADORAS (${isGas?'GAS':'OIL'})</b><span>${esc(areaUnit)}</span></div>${renderBarsHtml(emps,'empresa',areaValKey,areaUnit,'a',12)}</div>
+      <div class="stats-panel"><div class="stat-title"><b>TOP POZOS (${isGas?'GAS':'OIL'})</b><span>${esc(pozoUnit)}</span></div>${renderBarsHtml(pozos,'sigla',pozoValKey,pozoUnit,isGas?'g':'',12,p=>`${p.empresa} · ${p.area}`)}</div>
+    </div>
+    <div class="prod-foot">Fuente: ${esc(activeData.fuente_serie||activeData.recurso||'Capítulo IV')} · Actualización: ${esc(stamp(activeData.fecha_actualizacion))}</div>
+  `;
+}
 
-    const layers = {
-      areas: L.layerGroup().addTo(map),
-      pozos: L.layerGroup().addTo(map),
-      ductos: L.layerGroup().addTo(map),
-      viirs: L.layerGroup().addTo(map),
-      sismos: L.layerGroup().addTo(map)
-    };
-
-    const wellsData = [
-      {
-        id: 'YPF.Nq.LCa-314(h)',
-        operadora: 'YPF S.A.',
-        area: 'Loma Campana (Neuquén)',
-        formacion: 'Vaca Muerta',
-        status: 'EXTRACCIÓN EFECTIVA · SHALE OIL',
-        surface: [-38.315, -68.810],
-        bottom: [-38.288, -68.795],
-        tvd: '2.980 m',
-        lat: '3.250 m',
-        stages: '44 etapas',
-        sand: '11.400 tn',
-        water: '58.200 m³',
-        rate: '186 m³/d',
-        color: '#10b981',
-        history: [260, 240, 215, 202, 194, 186]
-      },
-      {
-        id: 'VIS.Nq.BPO-2108(h)',
-        operadora: 'Vista Energy',
-        area: 'Bajada del Palo Oeste (Neuquén)',
-        formacion: 'Vaca Muerta',
-        status: 'EXTRACCIÓN EFECTIVA · SHALE OIL',
-        surface: [-38.240, -68.930],
-        bottom: [-38.212, -68.918],
-        tvd: '2.890 m',
-        lat: '3.100 m',
-        stages: '42 etapas',
-        sand: '10.950 tn',
-        water: '54.800 m³',
-        rate: '214 m³/d',
-        color: '#10b981',
-        history: [295, 270, 250, 236, 222, 214]
-      },
-      {
-        id: 'YPF.Md.CN7A-102(h)',
-        operadora: 'YPF S.A.',
-        area: 'CN VII A - Malargüe (Mendoza)',
-        formacion: 'Vaca Muerta Norte',
-        status: 'PILOTO NO CONVENCIONAL · EVALUACIÓN',
-        surface: [-36.985, -69.540],
-        bottom: [-36.962, -69.525],
-        tvd: '2.640 m',
-        lat: '2.510 m',
-        stages: '32 etapas',
-        sand: '8.200 tn',
-        water: '41.500 m³',
-        rate: '112 m³/d',
-        color: '#f59e0b',
-        history: [145, 138, 130, 124, 118, 112]
-      },
-      {
-        id: 'YPF.Md.Barr-812',
-        operadora: 'YPF S.A.',
-        area: 'Barrancas / Luján de Cuyo (Mendoza)',
-        formacion: 'Cuenca Cuyana',
-        status: 'EXTRACCIÓN SECUNDARIA · POLÍMEROS',
-        surface: [-33.125, -68.780],
-        bottom: [-33.125, -68.780],
-        tvd: '2.150 m',
-        lat: 'Vertical',
-        stages: 'N/A',
-        sand: 'N/A',
-        water: 'Polímeros',
-        rate: '34 m³/d',
-        color: '#10b981',
-        history: [31, 32, 33, 35, 34, 34]
-      }
-    ];
-
-    wellsData.forEach(w => {
-      if (w.lat !== 'Vertical') {
-        const line = L.polyline([w.surface, w.bottom], {
-          color: w.color,
-          weight: 4,
-          opacity: 0.9
-        }).addTo(layers.pozos);
-        line.on('click', () => selectWell(w, true));
-      }
-
-      const marker = L.circleMarker(w.surface, {
-        radius: 8,
-        fillColor: w.color,
-        color: '#ffffff',
-        weight: 2,
-        fillOpacity: 0.95
-      }).addTo(layers.pozos);
-
-      marker.on('click', () => selectWell(w, true));
-    });
-
-    // Concesiones
-    [
-      { name: 'Loma Campana', coords: [[-38.36, -68.89], [-38.26, -68.89], [-38.26, -68.74], [-38.36, -68.74]], color: '#38bdf8' },
-      { name: 'Bajada del Palo Oeste', coords: [[-38.28, -69.00], [-38.18, -69.00], [-38.18, -68.88], [-38.28, -68.88]], color: '#0ea5e9' },
-      { name: 'CN VII A - Malargüe', coords: [[-37.06, -69.63], [-36.92, -69.63], [-36.92, -69.46], [-37.06, -69.46]], color: '#f59e0b' }
-    ].forEach(c => {
-      L.polygon(c.coords, {
-        color: c.color,
-        weight: 1.5,
-        fillColor: c.color,
-        fillOpacity: 0.12
-      }).bindPopup(`<b>Área:</b> ${c.name}`).addTo(layers.areas);
-    });
-
-    // Ductos
-    [
-      { name: 'Oleoducto VM Norte', coords: [[-38.31, -68.81], [-37.75, -69.15], [-37.02, -69.52], [-35.45, -69.30], [-33.08, -68.92]], color: '#a855f7' }
-    ].forEach(p => {
-      L.polyline(p.coords, {
-        color: p.color,
-        weight: 3,
-        dashArray: '8, 6'
-      }).bindPopup(`<b>Ducto:</b> ${p.name}`).addTo(layers.ductos);
-    });
-
-    // Focos VIIRS
-    [
-      { coords: [-38.308, -68.802], label: 'PTC Loma Campana · 18.4 MW' },
-      { coords: [-36.980, -69.532], label: 'Batería CN VII A · 6.8 MW' }
-    ].forEach(f => {
-      L.circleMarker(f.coords, {
-        radius: 9,
-        fillColor: '#f59e0b',
-        color: '#fef08a',
-        weight: 2,
-        fillOpacity: 0.8
-      }).bindPopup(`🔥 <b>VIIRS</b><br>${f.label}`).addTo(layers.viirs);
-    });
-
-    // Sismos
-    [
-      { coords: [-38.49, -69.05], label: 'Sismo 2.4 Ml · Prof 6 km' }
-    ].forEach(q => {
-      L.circle(q.coords, {
-        radius: 3000,
-        color: '#ef4444',
-        weight: 1.5,
-        fillColor: '#ef4444',
-        fillOpacity: 0.2
-      }).bindPopup(`⚠️ ${q.label}`).addTo(layers.sismos);
-    });
-
-    function selectWell(w, expandSheet = false) {
-      document.getElementById('peek-title').textContent = w.id;
-      document.getElementById('peek-sub').textContent = `${w.area} · Toca para ficha`;
-      document.getElementById('peek-rate').textContent = w.rate;
-
-      document.getElementById('well-status').textContent = w.status;
-      document.getElementById('well-area-line').textContent = `Área: ${w.area} · ${w.formacion}`;
-      document.getElementById('spec-tvd').textContent = w.tvd;
-      document.getElementById('spec-lat').textContent = w.lat;
-      document.getElementById('spec-stages').textContent = w.stages;
-      document.getElementById('spec-sand').textContent = w.sand;
-      document.getElementById('spec-water').textContent = w.water;
-      document.getElementById('spec-rate').textContent = w.rate;
-
-      renderChart(w.history);
-      switchTab('ficha');
-
-      if (expandSheet) {
-        document.getElementById('bottom-sheet').classList.add('expanded');
-      }
+async function loadEstadisticasData(){
+  const seq=++statsSeq;
+  const scope=statsScopeKey();
+  const cacheKey=`${scope}|${statsMonth||'latest'}`;
+  if(statsCache[cacheKey]){paintEstadisticas();return}
+  paintEstadisticas();
+  try{
+    const params=new URLSearchParams({top:'15'});
+    if(statsCuenca!=='TODAS')params.set('cuenca',statsCuenca);
+    if(statsProvincia)params.set('provincia',statsProvincia);
+    if(statsMonth&&/^\d{4}-\d{2}$/.test(statsMonth)){
+      const [y,m]=statsMonth.split('-');
+      params.set('anio',String(Number(y)));
+      params.set('mes',String(Number(m)));
     }
+    const r=await fetch(API+'/api/estadisticas?'+params.toString(),{cache:'no-store'}),j=await r.json();
+    if(seq!==statsSeq||current!=='estadisticas')return;
+    if(!r.ok||!j.ok)throw Error(j.error||'Error consultando estadísticas');
+    statsCache[cacheKey]=j;
+    paintEstadisticas();
+  }catch(e){
+    if(seq!==statsSeq||current!=='estadisticas')return;
+    $('detail').innerHTML='<div class="loading err">'+esc(e.message)+'</div>';
+  }
+}
 
-    function renderChart(values) {
-      const container = document.getElementById('prod-chart');
-      container.innerHTML = '';
-      const months = ['Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov'];
-      const maxVal = Math.max(...values, 1);
+async function openEstadisticas(cuencaInit, provInit=''){
+  if(cuencaInit)statsCuenca=cuencaInit;
+  statsProvincia=provInit||'';
+  current='estadisticas';wellMode=false;$('modal').classList.add('open');
+  $('title').textContent=statsProvincia==='RIO NEGRO'
+    ?'ESTADÍSTICAS · RÍO NEGRO (12 MESES & MoM)'
+    :'ESTADÍSTICAS · 12 MESES & COMPARATIVA MENSUAL';
+  setStatsLayout(true);$('layer').textContent='CAPÍTULO IV · SE';
+  await loadEstadisticasData();
+}
 
-      values.forEach((v, i) => {
-        const h = Math.round((v / maxVal) * 70);
-        const col = document.createElement('div');
-        col.className = 'bar-col';
-        col.innerHTML = `
-          <span class="bar-lbl" style="color:#e2e8f0;">${v}</span>
-          <div class="bar-fill" style="height:${h}px;"></div>
-          <span class="bar-lbl">${months[i]}</span>
-        `;
-        container.appendChild(col);
+function mzaSubtabs(active){
+  return `<div class="subtabs">
+    <button ${active==='areas'?'class="active"':''} onclick="loadMendozaProductionAreas()">ÁREAS + PROD.</button>
+    <button ${active==='pozos'?'class="active"':''} onclick="loadMendozaPozos()">POZOS</button>
+    <button ${active==='ductos'?'class="active"':''} onclick="loadMendozaDuctos()">OLEODUCTOS</button>
+    <button ${active==='plantas'?'class="active"':''} onclick="loadMendozaPlantas()">PLANTAS / INST.</button>
+  </div>`;
+}
+
+function mzaOperatorOf(p){
+  return String(p.empresa||p.operador||p.empresa_informante||p.EMPRESA_INFORMANTE||p.Operador25||p.OPERADOR||p.EMPRESA||p.TITULAR||'').trim();
+}
+
+function buildCuencaFilters(){
+  const mapOps=new Map();
+  for(const f of raw){
+    const label=mzaOperatorOf(f.properties||{});
+    const key=normOp(label);
+    if(key&&!mapOps.has(key))mapOps.set(key,label);
+  }
+  const sorted=[...mapOps.entries()].sort((a,b)=>a[1].localeCompare(b[1],'es'));
+  $('group').innerHTML='<option value="">Todos los operadores</option>'+sorted.map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');
+  $('group').value='';
+  $('search').value='';
+}
+
+async function loadMendozaProductionAreas(){
+  setStatsLayout(false);current='mendozaAreas';$('title').textContent='CUENCA CUYANA · ÁREAS PRODUCTIVAS';$('layer').textContent='ÁREAS MENDOZA';
+  $('detail').innerHTML=mzaSubtabs('areas')+'<div class="loading">Cargando áreas productivas oficiales…</div>';
+  try{
+    const r=await fetch(API+'/api/mendoza/produccion-areas?limite=5000',{cache:'no-store'}),j=await r.json();
+    if(!r.ok||!j.ok)throw Error(j.error||'Sin respuesta');
+    raw=j.features||[];$('layer').textContent=j.layer||'PRODUCCIÓN ÁREAS MENDOZA';
+    buildCuencaFilters();renderCuencaLayer(true);
+  }catch(e){$('detail').innerHTML=mzaSubtabs('areas')+'<div class="loading err">'+esc(e.message)+'</div>';}
+}
+
+async function loadMendozaPozos(){
+  setStatsLayout(false);current='mendozaPozos';$('title').textContent='CUENCA CUYANA · POZOS DE MENDOZA';$('layer').textContent='POZOS MENDOZA';
+  $('detail').innerHTML=mzaSubtabs('pozos')+'<div class="loading">Cargando pozos oficiales…</div>';
+  try{
+    const [rC,rN]=await Promise.all([fetch(API+'/api/mendoza/pozos?limite=15000&cuenca=CUYANA',{cache:'no-store'}),fetch(API+'/api/mendoza/pozos?limite=15000&cuenca=NEUQUINA',{cache:'no-store'})]);
+    const [jC,jN]=await Promise.all([rC.json(),rN.json()]);
+    if(!rC.ok||!jC.ok)throw Error(jC.error||'Sin respuesta Cuyana');
+    if(!rN.ok||!jN.ok)throw Error(jN.error||'Sin respuesta Neuquina');
+    const merged=[...(jC.features||[]),...(jN.features||[])];
+    const seen=new Set();
+    raw=merged.filter(f=>{const k=f.id||((f.properties||{}).sigla+'|'+JSON.stringify(f.geometry||{}));if(seen.has(k))return false;seen.add(k);return true});
+    $('layer').textContent='POZOS MENDOZA · CUYANA + NEUQUINA';
+    buildCuencaFilters();renderCuencaLayer(true);
+  }catch(e){$('detail').innerHTML=mzaSubtabs('pozos')+'<div class="loading err">'+esc(e.message)+'</div>';}
+}
+
+async function loadMendozaDuctos(){
+  setStatsLayout(false);current='mendozaDuctos';$('title').textContent='CUENCA CUYANA · OLEODUCTOS Y DUCTOS';$('layer').textContent='DUCTOS CUYANA';
+  $('detail').innerHTML=mzaSubtabs('ductos')+'<div class="loading">Consultando red de ductos de Mendoza…</div>';
+  try{
+    const r=await fetch(API+'/api/mendoza/ductos?limite=10000',{cache:'no-store'}),j=await r.json();
+    if(!r.ok||!j.ok){
+      const msg=(j.error==='Ruta no encontrada')
+        ?'Falta desplegar la ruta /api/mendoza/ductos en el Worker.'
+        :(j.error||'Error consultando ductos de Mendoza');
+      throw Error(msg);
+    }
+    raw=j.features||[];$('layer').textContent=j.layer||'DUCTOS MENDOZA';
+    buildCuencaFilters();renderCuencaLayer(true);
+  }catch(e){$('detail').innerHTML=mzaSubtabs('ductos')+'<div class="loading err">'+esc(e.message)+'</div>';}
+}
+
+async function loadMendozaPlantas(){
+  setStatsLayout(false);current='mendozaPlantas';mzaPlantasFilter='all';
+  $('title').textContent='CUENCA CUYANA · PLANTAS E INSTALACIONES';$('layer').textContent='INSTALACIONES CUYANA';
+  $('detail').innerHTML=mzaSubtabs('plantas')+'<div class="loading">Consultando upstream, medición, plantas y nodos de Mendoza…</div>';
+  try{
+    const r=await fetch(API+'/api/mendoza/plantas?limite=10000',{cache:'no-store'}),j=await r.json();
+    if(!r.ok||!j.ok){
+      const msg=(j.error==='Ruta no encontrada')
+        ?'Falta desplegar la ruta /api/mendoza/plantas en el Worker.'
+        :(j.error||'Error consultando plantas e instalaciones de Mendoza');
+      throw Error(msg);
+    }
+    raw=j.features||[];$('layer').textContent=j.layer||'INSTALACIONES MENDOZA';
+    buildCuencaFilters();renderCuencaLayer(true);
+  }catch(e){$('detail').innerHTML=mzaSubtabs('plantas')+'<div class="loading err">'+esc(e.message)+'</div>';}
+}
+
+function mzaPlantCatColor(cat){
+  if(cat==='medicion')return'#ff9f1c';
+  if(cat==='plantas')return'#31d67b';
+  if(cat==='nodos')return'#f4b544';
+  return'#24d6d0';
+}
+
+function renderCuencaLayer(fit){
+  initMap();
+  if(!map.hasLayer(groupLayer))groupLayer.addTo(map);
+  groupLayer.clearLayers();
+  const q=$('search').value.trim().toLowerCase(),op=$('group').value;
+  const baseList=raw.filter(f=>{
+    const p=f.properties||{};
+    const operKey=normOp(mzaOperatorOf(p));
+    const vals=['mendozaPozos','rnPozos'].includes(current)?[p.sigla,p.area,p.cod_area,p.empresa,p.yacimiento,p.formacion,p.tipoestado]:['mendozaAreas','rnAreas'].includes(current)?[p.nombre_area,p.id_area,p.operador]:Object.values(p);
+    return(!op||operKey===op)&&(!q||vals.some(v=>String(v||'').toLowerCase().includes(q)));
+  });
+
+  const list=(current==='mendozaPlantas'&&mzaPlantasFilter!=='all')
+    ?baseList.filter(f=>((f.properties||{})._CATEGORIA_MZA||'upstream')===mzaPlantasFilter)
+    :baseList;
+
+  $('count').textContent=list.length+(['mendozaPozos','rnPozos'].includes(current)?' POZOS':['mendozaDuctos','rnDuctos'].includes(current)?' DUCTOS':current==='mendozaPlantas'?' INSTALACIONES':' ÁREAS');
+
+  const geoItems=list.filter(f=>f.geometry&&f.geometry.type);
+  const sinGeo=Math.max(0,list.length-geoItems.length);
+  const mzaCanvas=L.canvas({padding:0.5});
+
+  const gj=geoItems.length?L.geoJSON({type:'FeatureCollection',features:geoItems},{
+    renderer:mzaCanvas,
+    style:f=>{
+      const p=f.properties||{};
+      if(current==='mendozaDuctos'||current==='rnDuctos'){
+        const gas=/GAS/.test(String(p.FLUIDO||p.fluido||p.TIPO||p.tipo||p.CAPA||'').toUpperCase());
+        return{color:gas?'#f4b544':'#24d6d0',weight:3};
+      }
+      if(current==='mendozaPlantas'){
+        const col=mzaPlantCatColor(p._CATEGORIA_MZA||'upstream');
+        return{color:col,weight:2.5,fillColor:col,fillOpacity:.22};
+      }
+      return{color:current==='mendozaAreas'?'#f4b544':'#24d6d0',weight:2,fillColor:current==='mendozaAreas'?'#f4b544':'#24d6d0',fillOpacity:.22};
+    },
+    pointToLayer:(f,ll)=>{
+      const p=f.properties||{};
+      if(current==='mendozaPlantas'){
+        const col=mzaPlantCatColor(p._CATEGORIA_MZA||'upstream');
+        return L.circleMarker(ll,{renderer:mzaCanvas,interactive:true,radius:6,color:'#071018',weight:1.4,fillColor:col,fillOpacity:.95});
+      }
+      const st=String(p.tipoestado||'').toLowerCase(),fill=st.includes('aband')?'#ff5e68':st.includes('reserva')?'#f4b544':'#24d6d0';
+      return L.circleMarker(ll,{renderer:mzaCanvas,interactive:true,radius:5.5,color:'#ffffff',weight:1.2,fillColor:fill,fillOpacity:.95});
+    },
+    onEachFeature:(f,l)=>{
+      const p=f.properties||{};
+      l.bindTooltip(esc(p.nombre_area||p.area||p.sigla||p.nombre_tramo||p.ducto||p.NOMBRE||p.nombre||p.CAPA||'Elemento'));
+      attachPointerCursor(l);
+      l.on('click',()=>{
+        const coords=extractLatLon(f.geometry,p);
+        if(coords&&map){
+          const targetZoom=['mendozaPozos','rnPozos'].includes(current)?15:Math.max(map.getZoom(),12);
+          map.setView([coords.lat,coords.lon],Math.max(map.getZoom(),targetZoom),{animate:true});
+        }
+        showCuencaFeature(f);
       });
     }
+  }).addTo(groupLayer):null;
 
-    function toggleSheet() {
-      document.getElementById('bottom-sheet').classList.toggle('expanded');
+  if(fit&&gj&&gj.getBounds().isValid()){
+    map.invalidateSize();
+    map.fitBounds(gj.getBounds(),{padding:[25,25],maxZoom:['mendozaPozos','rnPozos'].includes(current)?12:10});
+  }
+
+  if(current==='rnDuctos'){
+    const nGas=list.filter(f=>/GAS/.test(String(((f.properties||{}).FLUIDO||(f.properties||{}).fluido||(f.properties||{}).TIPO||(f.properties||{}).tipo||'')).toUpperCase())).length;
+    const nOther=list.length-nGas;
+    $('detail').innerHTML=rnSubtabs('ductos')+`<div class="legend-bar"><span><i class="dot-lg" style="background:#f4b544"></i>Gas (${nGas})</span><span><i class="dot-lg" style="background:#24d6d0"></i>Oil / Otros (${nOther})</span><span><i class="dot-lg" style="background:var(--mut)"></i>Sin ubicación en mapa (${sinGeo})</span></div><div class="banner"><b>DUCTOS RES. 319 · RÍO NEGRO</b><small>${list.length} ELEMENTOS · ${geoItems.length} CON UBICACIÓN EN MAPA · ${sinGeo} SIN UBICACIÓN EN MAPA</small></div><div class="loading">${geoItems.length?'Seleccioná un ducto en el mapa para ver sus atributos.':'Sin capa / sin ubicación en mapa para ductos de Río Negro.'}</div>`;
+    return;
+  }
+
+  if(current==='rnAreas'){
+    const sortedAreas=list.slice().sort((a,b)=>(Number((b.properties||{}).total_pet_m3)||0)-(Number((a.properties||{}).total_pet_m3)||0));
+    const topRows=sortedAreas.slice(0,15).map((f,i)=>{
+      const p=f.properties||{};
+      const idxRaw=raw.indexOf(f);
+      return`<div class="row" style="cursor:pointer" onclick="showMendozaProductionArea(raw[${idxRaw}].properties||{},extractLatLon(raw[${idxRaw}].geometry,raw[${idxRaw}].properties||{}))"><span>${i+1}. ${esc(p.nombre_area||'Área')}</span><b>${formatNum(p.total_pet_m3)} m³ oil · ${formatNum(p.total_gas_m3)} Mm³ gas</b></div>`;
+    }).join('');
+    $('detail').innerHTML=rnSubtabs('areas')+`<div class="legend-bar"><span><i class="dot-lg" style="background:#f4b544"></i>Con ubicación (${geoItems.length})</span><span><i class="dot-lg" style="background:var(--mut)"></i>Sin ubicación en mapa (${sinGeo})</span></div><div class="banner"><b>ÁREAS DE RÍO NEGRO (CAP. IV)</b><small>${list.length} ÁREAS · ${geoItems.length} CON UBICACIÓN EN MAPA · ${sinGeo} SIN UBICACIÓN EN MAPA</small></div><div class="kv">${topRows||'<div class="loading">Sin áreas para el filtro actual.</div>'}</div>`;
+    return;
+  }
+
+  if(current==='rnPozos'){
+    const sortedWells=list.slice().sort((a,b)=>(Number((b.properties||{}).prod_pet)||0)-(Number((a.properties||{}).prod_pet)||0));
+    const topWells=sortedWells.slice(0,20).map((f,i)=>{
+      const p=f.properties||{};
+      const idxRaw=raw.indexOf(f);
+      return`<div class="row" style="cursor:pointer" onclick="showMendozaWell(raw[${idxRaw}].properties||{},extractLatLon(raw[${idxRaw}].geometry,raw[${idxRaw}].properties||{}))"><span>${i+1}. ${esc(p.sigla||'Pozo')}</span><b>${esc(p.area||'')} · ${formatNum(p.prod_pet)} m³</b></div>`;
+    }).join('');
+    $('detail').innerHTML=rnSubtabs('pozos')+`<div class="legend-bar"><span><i class="dot-lg" style="background:#24d6d0"></i>Con ubicación (${geoItems.length})</span><span><i class="dot-lg" style="background:var(--mut)"></i>Sin ubicación en mapa (${sinGeo})</span></div><div class="banner"><b>POZOS DE RÍO NEGRO (CAP. IV)</b><small>${list.length} POZOS · ${geoItems.length} CON UBICACIÓN EN MAPA · ${sinGeo} SIN UBICACIÓN EN MAPA</small></div><div class="kv">${topWells||'<div class="loading">Sin pozos para el filtro actual.</div>'}</div>`;
+    return;
+  }
+
+  const head=mzaSubtabs(current==='mendozaPozos'?'pozos':current==='mendozaDuctos'?'ductos':current==='mendozaPlantas'?'plantas':'areas');
+
+  if(current==='mendozaDuctos'){
+    const nGas=list.filter(f=>/GAS/.test(String(((f.properties||{}).FLUIDO||(f.properties||{}).fluido||(f.properties||{}).TIPO||(f.properties||{}).tipo||(f.properties||{}).CAPA||'')).toUpperCase())).length;
+    const nOther=list.length-nGas;
+    $('detail').innerHTML=head+`<div class="legend-bar"><span><i class="dot-lg" style="background:#f4b544"></i>Gas (${nGas})</span><span><i class="dot-lg" style="background:#24d6d0"></i>Oil / Otros (${nOther})</span><span>Total: ${list.length}</span></div><div class="banner"><b>DUCTOS DE MENDOZA</b><small>${list.length} ELEMENTOS VISIBLES</small></div><div class="loading">Buscá y seleccioná un ducto en el mapa para ver sus datos y la producción de la cuenca.</div>`;
+    return;
+  }
+
+  if(current==='mendozaPlantas'){
+    const cUp=baseList.filter(f=>((f.properties||{})._CATEGORIA_MZA||'upstream')==='upstream').length;
+    const cMed=baseList.filter(f=>((f.properties||{})._CATEGORIA_MZA)==='medicion').length;
+    const cPl=baseList.filter(f=>((f.properties||{})._CATEGORIA_MZA)==='plantas').length;
+    const cNo=baseList.filter(f=>((f.properties||{})._CATEGORIA_MZA)==='nodos').length;
+    $('detail').innerHTML=head+`<div class="legend-bar">
+      <button type="button" onclick="setMzaPlantasFilter('all')" style="color:${mzaPlantasFilter==='all'?'#fff':'var(--mut)'}">Todos (${baseList.length})</button>
+      <button type="button" onclick="setMzaPlantasFilter('upstream')" style="color:${mzaPlantasFilter==='upstream'?'#24d6d0':'var(--mut)'}"><i class="dot-lg" style="background:#24d6d0"></i>Upstream/Bat. (${cUp})</button>
+      <button type="button" onclick="setMzaPlantasFilter('medicion')" style="color:${mzaPlantasFilter==='medicion'?'#ff9f1c':'var(--mut)'}"><i class="dot-lg" style="background:#ff9f1c"></i>Medición (${cMed})</button>
+      <button type="button" onclick="setMzaPlantasFilter('plantas')" style="color:${mzaPlantasFilter==='plantas'?'#31d67b':'var(--mut)'}"><i class="dot-lg" style="background:#31d67b"></i>Plantas (${cPl})</button>
+      <button type="button" onclick="setMzaPlantasFilter('nodos')" style="color:${mzaPlantasFilter==='nodos'?'#f4b544':'var(--mut)'}"><i class="dot-lg" style="background:#f4b544"></i>Nodos (${cNo})</button>
+    </div><div class="banner"><b>PLANTAS E INSTALACIONES · MENDOZA</b><small>${list.length} ELEMENTOS VISIBLES</small></div><div class="loading">Seleccioná una instalación, batería, planta o punto de medición en el mapa.</div>`;
+    return;
+  }
+
+  const extraLeg=current==='mendozaPozos'
+    ?`<div class="legend-bar"><span><i class="dot-lg" style="background:#24d6d0"></i>Activo / Otro</span><span><i class="dot-lg" style="background:#f4b544"></i>Reserva</span><span><i class="dot-lg" style="background:#ff5e68"></i>Abandonado</span></div>`
+    :'';
+  $('detail').innerHTML=head+extraLeg+'<div class="banner"><b>'+(current==='mendozaPozos'?'POZOS DE MENDOZA':'ÁREAS PRODUCTIVAS DE MENDOZA')+'</b><small>'+list.length+' ELEMENTOS VISIBLES</small></div><div class="loading">Busca y selecciona un elemento en el mapa.</div>';
+}
+
+async function loadCuyanaNativeContext(){
+  const box=$('cuyanaBasinProd');
+  if(!box)return;
+  const cacheKey='CUYANA|ALL|latest';
+  try{
+    let j=statsCache[cacheKey];
+    if(!j){
+      const r=await fetch(API+'/api/estadisticas?cuenca=CUYANA&top=5',{cache:'no-store'});
+      j=await r.json();
+      if(!r.ok||!j.ok)throw Error(j.error||'Sin datos');
+      statsCache[cacheKey]=j;
     }
+    const m=j.resumen_mes||{},cmp=j.comparacion_mes_anterior||{};
+    if(!j.periodo){box.innerHTML='<div class="loading">Sin declaraciones mensuales para Cuenca Cuyana.</div>';return}
+    const petDiffStr=`${cmp.diferencia_mbbl_d>0?'+':''}${formatNum(cmp.diferencia_mbbl_d||0)} Mbbl/d`;
+    const gasDiffStr=`${cmp.diferencia_gas_miles_m3>0?'+':''}${formatNum(cmp.diferencia_gas_miles_m3||0)} Mm³`;
+    box.innerHTML=`
+      <div class="prod-head"><b>PRODUCCIÓN CUENCA CUYANA (NATIVO)</b><span>${esc(j.periodo.label)}</span></div>
+      <div class="metrics">
+        <div class="metric"><span>PETRÓLEO</span><strong class="c">${formatNum(m.petroleo_mbbl_d)}</strong><small>Mbbl/d</small>${fmtDelta(cmp.pct_mbbl_d??cmp.pct_pet,petDiffStr,cmp.periodo_anterior)}</div>
+        <div class="metric"><span>GAS</span><strong>${formatNum(m.gas_miles_m3)}</strong><small>Mm³/mes</small>${fmtDelta(cmp.pct_gas,gasDiffStr,cmp.periodo_anterior)}</div>
+        <div class="metric"><span>POZOS ACTIVOS</span><strong>${formatNum(m.pozos_con_petroleo)}</strong><small>en producción</small></div>
+      </div>
+      <div class="prod-foot">Nota: El WFS oficial informa la traza y especificaciones físicas del ducto; los caudales declarados corresponden al balance mensual de Cuenca Cuyana (Capítulo IV · SE).</div>
+      <button type="button" class="native-cta" onclick="openEstadisticas('CUYANA','')">VER TABLERO ESTADÍSTICO CUYANA →</button>
+    `;
+  }catch(e){
+    if(box)box.innerHTML='<div class="prod-foot">No se pudo cargar el resumen productivo de Cuenca Cuyana.</div>';
+  }
+}
 
-    function switchTab(tabName) {
-      document.getElementById('tab-btn-ficha').classList.toggle('active', tabName === 'ficha');
-      document.getElementById('tab-btn-alertas').classList.toggle('active', tabName === 'alertas');
-      document.getElementById('pane-ficha').classList.toggle('active', tabName === 'ficha');
-      document.getElementById('pane-alertas').classList.toggle('active', tabName === 'alertas');
-      document.getElementById('bottom-sheet').classList.add('expanded');
-    }
+async function showCuencaFeature(f){
+  const p=f.properties||{};
+  const coords=extractLatLon(f.geometry,p);
+  if(current==='mendozaAreas'||current==='rnAreas'){showMendozaProductionArea(p,coords);return}
+  if(current==='mendozaPozos'||current==='rnPozos'){showMendozaWell(p,coords);return}
+  if(current==='rnDuctos'){
+    const t=p.nombre_tramo||p.ducto||p.NOMBRE||p.nombre||'Ducto Río Negro';
+    const op=mzaOperatorOf(p)||'Sin dato';
+    const tipo=p.tipo||p.TIPO||p.FLUIDO||p.fluido||'Ducto Res. 319';
+    const entries=Object.entries(p).filter(([k,v])=>!k.startsWith('_')&&v!==null&&v!==''&&String(v).trim()!=='');
+    $('detail').innerHTML=rnSubtabs('ductos')+`<div class="banner"><b>${esc(t)}</b><small>${esc((p.CAPA||'DUCTOS_RES319')+' · RÍO NEGRO')}</small></div><div class="metrics" style="margin-bottom:10px"><div class="metric"><span>INFORMANTE</span><strong title="${esc(op)}">${esc(op)}</strong></div><div class="metric"><span>TIPO / FLUIDO</span><strong class="c" title="${esc(tipo)}">${esc(tipo)}</strong></div><div class="metric"><span>PROVINCIA</span><strong class="a">${esc(p.provincia||p.PROVINCIA||'RÍO NEGRO')}</strong></div></div>${satBlockHtml(coords,t)}<div class="kv">${entries.map(([k,v])=>row(k,v)).join('')}</div>`;
+    await loadSatelitePanel(coords);
+    return;
+  }
+  if(current==='mendozaPlantas'){
+    const t=p.NOMBRE||p.nombre||p.DENOMINACION||p.denominacion||p.SIGLA||p.sigla||p.CAPA||'Instalación Mendoza';
+    const cat=p._CATEGORIA_MZA||'instalacion';
+    const entries=Object.entries(p).filter(([k,v])=>!k.startsWith('_')&&v!==null&&v!==''&&String(v).trim()!=='');
+    $('detail').innerHTML=mzaSubtabs('plantas')+`<div class="banner"><b>${esc(t)}</b><small>${esc((p.CAPA||'MENDOZA')+' · '+cat.toUpperCase())}</small></div>${satBlockHtml(coords,t)}<div class="kv">${entries.map(([k,v])=>row(k,v)).join('')}</div>`;
+    await loadSatelitePanel(coords);
+    return;
+  }
+  const t=p.nombre_tramo||p.ducto||p.NOMBRE||p.nombre||p.ID_DUCTO||'Ducto Mendoza';
+  const op=mzaOperatorOf(p)||'Sin dato';
+  const tipo=p.tipo||p.TIPO||p.FLUIDO||p.fluido||'Ducto';
+  const diam=p.diametro||p.DIAMETRO||'—';
+  const tramoTipo=p.tipo_tramo||p.TENDIDO||'';
+  const entries=Object.entries(p).filter(([k,v])=>!k.startsWith('_')&&v!==null&&v!==''&&String(v).trim()!=='');
+  $('detail').innerHTML=mzaSubtabs('ductos')+`
+    <div class="banner"><b>${esc(t)}</b><small>${esc((p.CAPA||'DUCTOS')+' · CUENCA CUYANA')}</small></div>
+    <div class="metrics" style="margin-bottom:10px">
+      <div class="metric"><span>INFORMANTE</span><strong title="${esc(op)}">${esc(op)}</strong></div>
+      <div class="metric"><span>TIPO / FLUIDO</span><strong class="c" title="${esc(tipo)}">${esc(tipo)}</strong></div>
+      <div class="metric"><span>DIÁMETRO</span><strong class="a">${esc(diam)}</strong><small>${esc(tramoTipo||'Sin tipo tramo')}</small></div>
+    </div>
+    ${satBlockHtml(coords,t)}
+    <div id="cuyanaBasinProd" class="prod"><div class="loading">Cargando contexto productivo nativo de Cuenca Cuyana…</div></div>
+    <div class="prod" style="margin-top:10px"><div class="prod-head"><b>ATRIBUTOS OFICIALES (${entries.length})</b><span>GIS MENDOZA</span></div><div class="kv">${entries.map(([k,v])=>row(k,v)).join('')}</div></div>
+  `;
+  await Promise.all([loadCuyanaNativeContext(),loadSatelitePanel(coords)]);
+}
 
-    function toggleLayersDrawer() {
-      const drawer = document.getElementById('layers-drawer');
-      const btn = document.getElementById('btn-layers');
-      drawer.classList.toggle('open');
-      btn.classList.toggle('active');
-    }
+function showMendozaProductionArea(p,coords=null){
+  const isRn=current==='rnAreas'||current==='rnAmbos'||String(p.provincia||'').toUpperCase().includes('RIO NEGRO');
+  const tabs=isRn?rnSubtabs(current==='rnAmbos'?'ambos':'areas'):mzaSubtabs('areas');
+  const areaTitle=p.nombre_area||'Área';
+  $('detail').innerHTML=tabs+`<div class="banner"><b>${esc(areaTitle)}</b><small>${esc(p.id_area||p.provincia||'')} · PRODUCCIÓN POR ÁREA</small></div><div class="metrics"><div class="metric"><span>PETRÓLEO</span><strong class="c">${formatNum(p.total_pet_m3)}</strong><small>m³</small></div><div class="metric"><span>GAS</span><strong>${formatNum(p.total_gas_m3)}</strong><small>miles m³</small></div><div class="metric"><span>POZOS ACTIVOS</span><strong>${formatNum(p.pozos_activos)}</strong><small>unidades</small></div></div>${satBlockHtml(coords,areaTitle)}<div class="prod"><div class="kv">${row('Operador',p.operador)}${row('Provincia',p.provincia)}${row('ID área',p.id_area)}${row('Fuente',p.CAPA||'Capítulo IV')}</div></div>`;
+  loadSatelitePanel(coords);
+}
 
-    function toggleLayer(name, visible) {
-      if (visible) map.addLayer(layers[name]);
-      else map.removeLayer(layers[name]);
-    }
+function showMendozaWell(p,coords=null){
+  const isRn=current==='rnPozos'||current==='rnAmbos'||String(p.provincia||'').toUpperCase().includes('RIO NEGRO');
+  const tabs=isRn?rnSubtabs(current==='rnAmbos'?'ambos':'pozos'):mzaSubtabs('pozos');
+  const wellTitle=p.sigla||'Pozo';
+  $('detail').innerHTML=tabs+`<div class="banner"><b>${esc(wellTitle)}</b><small>${esc(p.area||'')} · ${esc(p.cuenca||'')}</small></div>${satBlockHtml(coords,wellTitle)}<div class="kv">${row('Empresa',p.empresa)}${row('Área',p.area)}${row('Código área',p.cod_area)}${row('Yacimiento',p.yacimiento)}${row('Código yacimiento',p.cod_yacimiento)}${row('Formación',p.formacion)}${row('Últ. período',p.periodo)}${row('Prod. petróleo (m³)',p.prod_pet)}${row('Prod. gas (Mm³)',p.prod_gas)}${row('Prod. agua (m³)',p.prod_agua)}${row('Profundidad',p.profundidad!=null?formatNum(p.profundidad)+' m':null)}${row('Cota',p.cota!=null?formatNum(p.cota)+' m':null)}${row('Clasificación',p.clasificacion)}${row('Subclasificación',p.subclasificacion)}${row('Recurso',p.tipo_recurso)}${row('Tipo pozo',p.tipopozo)}${row('Extracción',p.tipoextraccion)}${row('Estado',p.tipoestado)}</div>`;
+  loadSatelitePanel(coords);
+}
 
-    function flyToSector(sector, btn) {
-      currentSector = sector;
-      document.querySelectorAll('.sector-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-
-      if (sector === 'vmSur') {
-        map.flyTo([-38.32, -68.85], 11);
-        document.getElementById('kpi-pozos').textContent = '142';
-        document.getElementById('kpi-prod').textContent = '14.820 m³/d';
-        selectWell(wellsData[0], false);
-      } else if (sector === 'vmNorte') {
-        map.flyTo([-37.02, -69.56], 11);
-        document.getElementById('kpi-pozos').textContent = '14';
-        document.getElementById('kpi-prod').textContent = '940 m³/d';
-        selectWell(wellsData[2], false);
-      } else if (sector === 'cuyana') {
-        map.flyTo([-33.12, -68.82], 11);
-        document.getElementById('kpi-pozos').textContent = '318';
-        document.getElementById('kpi-prod').textContent = '4.650 m³/d';
-        selectWell(wellsData[3], false);
-      }
-    }
-
-    function recenterCurrentSector() {
-      flyToSector(currentSector, null);
-    }
-
-    renderChart(wellsData[0].history);
-  </script>
+fetch(API+'/health').then(r=>r.json()).then(j=>{$('apiStatus').textContent=j.ok?'API ONLINE · NQN · MZA · RN':'API SIN RESPUESTA'}).catch(()=>{$('apiStatus').textContent='API SIN RESPUESTA';document.querySelector('.dot').style.background='var(--r)'});
+</script>
 </body>
 </html>
