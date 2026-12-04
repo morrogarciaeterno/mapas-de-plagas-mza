@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Territoria · Prueba Moto Tag</title>
+  <title>Territoria · Flota y Velocidad</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
     :root {
@@ -13,6 +13,7 @@
       --cyan: #24d6d0;
       --green: #31d67b;
       --amber: #f4b544;
+      --red: #ff4d5a;
       --txt: #e8f4f8;
       --mut: #7895a7;
     }
@@ -26,7 +27,7 @@
     .app {
       height: 100vh;
       display: grid;
-      grid-template-columns: 350px 1fr;
+      grid-template-columns: 360px 1fr;
     }
     .side {
       padding: 14px;
@@ -79,9 +80,20 @@
       font-size: 9px;
       font-weight: 900;
     }
-    .status.ok {
-      color: var(--green);
+    .status.ok { color: var(--green); }
+    .status.alert { color: var(--red); }
+    .alerta-banner {
+      display: none;
+      margin: 10px 12px 0;
+      padding: 9px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--red);
+      background: rgba(255, 77, 90, 0.14);
+      color: #ffd6da;
+      font-size: 11px;
+      font-weight: 700;
     }
+    .alerta-banner.show { display: block; }
     .info {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -93,6 +105,10 @@
       background: #06131c;
       border: 1px solid var(--line);
       border-radius: 7px;
+    }
+    .box.warn {
+      border-color: var(--red);
+      background: #1f0a10;
     }
     .box small {
       color: var(--mut);
@@ -109,6 +125,11 @@
       padding: 12px;
       border-top: 1px solid var(--line);
     }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
     label {
       display: block;
       color: var(--mut);
@@ -118,16 +139,17 @@
     }
     input {
       width: 100%;
-      height: 38px;
+      height: 36px;
       border: 1px solid var(--line);
       background: #06131c;
       color: var(--txt);
       border-radius: 7px;
       padding: 0 9px;
+      font-size: 12px;
     }
     button {
       width: 100%;
-      height: 38px;
+      height: 37px;
       border: 1px solid var(--cyan);
       color: var(--cyan);
       background: #09232c;
@@ -137,9 +159,7 @@
       font-weight: 900;
       font-size: 11px;
     }
-    button:hover {
-      background: #0e3340;
-    }
+    button:hover { background: #0e3340; }
     button.sec {
       border-color: var(--line);
       color: var(--mut);
@@ -159,11 +179,17 @@
       cursor: pointer;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
+    }
+    .hist-item.over {
+      border-color: var(--red);
+      background: #1a090e;
     }
     .hist-item span {
       color: var(--mut);
       font-size: 10px;
+      text-align: right;
     }
     #map {
       height: 100%;
@@ -181,6 +207,10 @@
       place-items: center;
       font-size: 13px;
     }
+    .marker.over {
+      background: var(--red);
+      box-shadow: 0 0 18px var(--red);
+    }
     .leaflet-control-layers {
       background: #07151f !important;
       color: #e8f4f8 !important;
@@ -190,7 +220,7 @@
     @media (max-width: 760px) {
       .app {
         grid-template-columns: 1fr;
-        grid-template-rows: 420px 1fr;
+        grid-template-rows: 450px 1fr;
       }
       .side {
         border-right: 0;
@@ -202,7 +232,7 @@
 <body>
   <div class="app">
     <aside class="side">
-      <div class="brand">TERRITORIA · GPS TEST</div>
+      <div class="brand">TERRITORIA · FLOTA TAG</div>
       <section class="card">
         <div class="head">
           <div class="car">🚙</div>
@@ -213,11 +243,13 @@
           <div id="badge" class="status">● ESPERA</div>
         </div>
 
+        <div id="alerta-banner" class="alerta-banner"></div>
+
         <div class="info">
           <div class="box"><small>ESTADO</small><strong id="estado">SIN POSICIÓN</strong></div>
+          <div id="box-vel" class="box"><small>VELOCIDAD</small><strong id="velocidad">—</strong></div>
           <div class="box"><small>ÚLTIMA SEÑAL</small><strong id="ultima">—</strong></div>
-          <div class="box"><small>ZONA</small><strong>MENDOZA</strong></div>
-          <div class="box"><small>FUENTE</small><strong>FIND HUB</strong></div>
+          <div class="box"><small>LÍMITE</small><strong id="limite-txt">110 KM/H</strong></div>
         </div>
 
         <div class="form">
@@ -227,12 +259,23 @@
           <label>LONGITUD</label>
           <input id="lon" type="text" placeholder="Ej: -68.8458">
 
+          <div class="row2">
+            <div>
+              <label>VELOCIDAD KM/H (OPC.)</label>
+              <input id="vel-input" type="number" step="0.1" min="0" placeholder="Auto tramo">
+            </div>
+            <div>
+              <label>LÍMITE KM/H</label>
+              <input id="limite-input" type="number" step="1" min="10" value="110">
+            </div>
+          </div>
+
           <label>FECHA / HORA (OPCIONAL)</label>
           <input id="fecha" type="text" placeholder="Vacío = hora actual">
 
           <button onclick="actualizar()">◎ ACTUALIZAR POSICIÓN</button>
           <button class="sec" onclick="centrar()">⌖ CENTRAR VEHÍCULO</button>
-          <button class="sec" onclick="cargarDemo()">★ PROBAR PUNTO EN MENDOZA</button>
+          <button class="sec" onclick="simularExceso()">⚠ SIMULAR EXCESO DE VELOCIDAD</button>
           <button class="sec" onclick="limpiar()">✕ LIMPIAR RECORRIDO</button>
         </div>
 
@@ -247,40 +290,47 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STORAGE_KEY = 'territoria_mototag_megane_v1';
-    const map = L.map('map').setView([-32.92, -68.85], 12);
+    const STORAGE_KEY = 'territoria_mototag_megane_v2';
+    const LIMIT_KEY = 'territoria_speed_limit_kmh';
 
-    const oscuro = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19,
-      attribution: '© OpenStreetMap © CARTO'
-    }).addTo(map);
+    const map = L.map('map').setView([-32.92, -68.85], 12);
 
     const calles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '© OpenStreetMap'
-    });
+    }).addTo(map);
 
     const satelite = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       { maxZoom: 19, attribution: '© Esri' }
     );
 
+    const relieve = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+      maxZoom: 17,
+      attribution: '© OpenStreetMap, © OpenTopoMap'
+    });
+
     L.control.layers(
-      { 'SCADA Oscuro': oscuro, 'Calles': calles, 'Satelital': satelite },
+      { 'Calles': calles, 'Satelital': satelite, 'Relieve': relieve },
       null,
       { collapsed: false }
     ).addTo(map);
 
-    const icon = L.divIcon({
-      className: '',
-      html: '<div class="marker">🚙</div>',
-      iconSize: [26, 26],
-      iconAnchor: [13, 13]
-    });
-
     let marker = null;
     let polyline = null;
     let historial = cargarHistorial();
+    let limiteKmh = cargarLimite();
+
+    const limiteInputEl = document.getElementById('limite-input');
+    limiteInputEl.value = String(limiteKmh);
+    limiteInputEl.addEventListener('change', () => {
+      const val = Number(limiteInputEl.value);
+      if (Number.isFinite(val) && val >= 10) {
+        limiteKmh = val;
+        localStorage.setItem(LIMIT_KEY, String(limiteKmh));
+        renderizar(false);
+      }
+    });
 
     document.getElementById('lat').addEventListener('paste', (e) => {
       const txt = (e.clipboardData || window.clipboardData).getData('text').trim();
@@ -302,6 +352,11 @@
       }
     }
 
+    function cargarLimite() {
+      const saved = Number(localStorage.getItem(LIMIT_KEY));
+      return Number.isFinite(saved) && saved >= 10 ? saved : 110;
+    }
+
     function guardarHistorial() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(historial));
     }
@@ -310,45 +365,106 @@
       return new Date().toLocaleString('es-AR', { hour12: false });
     }
 
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function calcularVelocidadTramo(prev, curr) {
+      if (!prev || !prev.ts || !curr || !curr.ts) return null;
+      const dtSeg = (curr.ts - prev.ts) / 1000;
+      if (dtSeg < 5 || dtSeg > 600) return null;
+      const distKm = haversineKm(prev.lat, prev.lon, curr.lat, curr.lon);
+      const vel = distKm / (dtSeg / 3600);
+      if (!Number.isFinite(vel) || vel < 0 || vel > 350) return null;
+      return Number(vel.toFixed(1));
+    }
+
+    function crearIcono(exceso) {
+      return L.divIcon({
+        className: '',
+        html: `<div class="marker ${exceso ? 'over' : ''}">🚙</div>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+    }
+
     function renderizar(centrarMapa = false) {
       if (marker) map.removeLayer(marker);
       if (polyline) map.removeLayer(polyline);
 
+      document.getElementById('limite-txt').textContent = `${limiteKmh} KM/H`;
+
       const listaEl = document.getElementById('lista-hist');
+      const bannerEl = document.getElementById('alerta-banner');
+      const boxVelEl = document.getElementById('box-vel');
       listaEl.innerHTML = '';
+      bannerEl.classList.remove('show');
+      boxVelEl.classList.remove('warn');
 
       if (!historial.length) {
         document.getElementById('estado').textContent = 'SIN POSICIÓN';
         document.getElementById('estado').style.color = '#e8f4f8';
+        document.getElementById('velocidad').textContent = '—';
         document.getElementById('ultima').textContent = '—';
         document.getElementById('badge').textContent = '● ESPERA';
-        document.getElementById('badge').classList.remove('ok');
+        document.getElementById('badge').className = 'status';
         listaEl.innerHTML = '<div style="color:var(--mut);font-size:11px;margin-top:6px;">Sin registros guardados.</div>';
         return;
       }
 
       const coords = historial.map(p => [p.lat, p.lon]);
-      polyline = L.polyline(coords, { color: '#24d6d0', weight: 3, opacity: 0.85 }).addTo(map);
-
       const ultimo = historial[historial.length - 1];
-      const pos = [ultimo.lat, ultimo.lon];
+      const velActual = typeof ultimo.velocidadKmh === 'number' ? ultimo.velocidadKmh : null;
+      const excesoActual = velActual !== null && velActual > limiteKmh;
 
-      marker = L.marker(pos, { icon })
+      polyline = L.polyline(coords, {
+        color: excesoActual ? '#ff4d5a' : '#24d6d0',
+        weight: 3,
+        opacity: 0.88
+      }).addTo(map);
+
+      const pos = [ultimo.lat, ultimo.lon];
+      marker = L.marker(pos, { icon: crearIcono(excesoActual) })
         .addTo(map)
         .bindPopup(
-          `<b>MÉGANE</b><br>Moto Tag · ${ultimo.lat.toFixed(5)}, ${ultimo.lon.toFixed(5)}<br>Última señal: ${ultimo.fecha}`
+          `<b>MÉGANE</b><br>Moto Tag · ${ultimo.lat.toFixed(5)}, ${ultimo.lon.toFixed(5)}<br>` +
+          `Velocidad: ${velActual !== null ? velActual + ' km/h' : 'N/D'}<br>` +
+          `Última señal: ${ultimo.fecha}`
         );
 
-      document.getElementById('estado').textContent = '● LOCALIZADO';
-      document.getElementById('estado').style.color = '#31d67b';
+      document.getElementById('velocidad').textContent = velActual !== null ? `${velActual} KM/H` : 'N/D';
       document.getElementById('ultima').textContent = ultimo.fecha;
-      document.getElementById('badge').textContent = '● GPS OK';
-      document.getElementById('badge').classList.add('ok');
+
+      if (excesoActual) {
+        document.getElementById('estado').textContent = 'EXCESO VELOCIDAD';
+        document.getElementById('estado').style.color = '#ff4d5a';
+        document.getElementById('badge').textContent = '● ALERTA';
+        document.getElementById('badge').className = 'status alert';
+        boxVelEl.classList.add('warn');
+        bannerEl.textContent = `⚠ EXCESO DE VELOCIDAD: ${velActual} km/h (límite ${limiteKmh} km/h)`;
+        bannerEl.classList.add('show');
+      } else {
+        document.getElementById('estado').textContent = 'LOCALIZADO';
+        document.getElementById('estado').style.color = '#31d67b';
+        document.getElementById('badge').textContent = '● GPS OK';
+        document.getElementById('badge').className = 'status ok';
+      }
 
       [...historial].reverse().slice(0, 6).forEach((item) => {
+        const isOver = typeof item.velocidadKmh === 'number' && item.velocidadKmh > limiteKmh;
         const div = document.createElement('div');
-        div.className = 'hist-item';
-        div.innerHTML = `<strong>${item.lat.toFixed(4)}, ${item.lon.toFixed(4)}</strong><span>${item.fecha}</span>`;
+        div.className = `hist-item ${isOver ? 'over' : ''}`;
+        const velLabel = typeof item.velocidadKmh === 'number' ? `${item.velocidadKmh} km/h` : 'sin vel.';
+        div.innerHTML =
+          `<div><strong>${item.lat.toFixed(4)}, ${item.lon.toFixed(4)}</strong><br><small style="color:${isOver ? '#ff8b94' : 'var(--mut)'}">${velLabel}</small></div>` +
+          `<span>${item.fecha}</span>`;
         div.onclick = () => {
           map.setView([item.lat, item.lon], 16);
           marker.setLatLng([item.lat, item.lon]).openPopup();
@@ -384,13 +500,26 @@
       const lat = Number(latRaw);
       const lon = Number(lonRaw);
       const fecha = document.getElementById('fecha').value.trim() || ahoraTexto();
+      const ts = Date.now();
 
       if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
         alert('Coordenadas inválidas. Ejemplo para Mendoza: -32.8895 y -68.8458');
         return;
       }
 
-      historial.push({ lat, lon, fecha });
+      const velManualRaw = document.getElementById('vel-input').value.trim();
+      let velocidadKmh = null;
+      if (velManualRaw !== '') {
+        const velManual = Number(velManualRaw);
+        if (Number.isFinite(velManual) && velManual >= 0 && velManual <= 350) {
+          velocidadKmh = Number(velManual.toFixed(1));
+        }
+      } else if (historial.length > 0) {
+        const prev = historial[historial.length - 1];
+        velocidadKmh = calcularVelocidadTramo(prev, { lat, lon, ts });
+      }
+
+      historial.push({ lat, lon, fecha, ts, velocidadKmh });
       guardarHistorial();
       renderizar(true);
     }
@@ -405,11 +534,27 @@
       if (marker) marker.openPopup();
     }
 
-    function cargarDemo() {
-      document.getElementById('lat').value = '-32.8895';
-      document.getElementById('lon').value = '-68.8458';
-      document.getElementById('fecha').value = ahoraTexto();
-      actualizar();
+    function simularExceso() {
+      const ahora = Date.now();
+      const p1 = {
+        lat: -32.8895,
+        lon: -68.8458,
+        fecha: new Date(ahora - 30000).toLocaleString('es-AR', { hour12: false }),
+        ts: ahora - 30000,
+        velocidadKmh: null
+      };
+      const lat2 = -32.8895;
+      const lon2 = -68.8340;
+      const p2 = {
+        lat: lat2,
+        lon: lon2,
+        fecha: ahoraTexto(),
+        ts: ahora,
+        velocidadKmh: calcularVelocidadTramo(p1, { lat: lat2, lon: lon2, ts: ahora }) ?? 132.4
+      };
+      historial.push(p1, p2);
+      guardarHistorial();
+      renderizar(true);
     }
 
     function limpiar() {
