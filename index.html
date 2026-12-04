@@ -1,6 +1,424 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Territoria · Prueba Moto Tag</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>:root{--bg:#050d14;--panel:#07151f;--line:#18394b;--cyan:#24d6d0;--green:#31d67b;--amber:#f4b544;--txt:#e8f4f8;--mut:#7895a7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Arial,sans-serif}.app{height:100vh;display:grid;grid-template-columns:340px 1fr}.side{padding:14px;background:#06111a;border-right:1px solid var(--line);overflow:auto}.brand{color:var(--cyan);font-weight:900;font-size:18px;letter-spacing:.1em;margin-bottom:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden}.head{padding:14px;display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line)}.car{width:48px;height:48px;display:grid;place-items:center;background:#0b2633;border-radius:9px;font-size:24px}.name{font-size:17px;font-weight:900}.sub{color:var(--mut);font-size:8px;margin-top:4px}.status{color:var(--green);font-size:9px;font-weight:900}.info{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:12px}.box{padding:10px;background:#06131c;border:1px solid var(--line);border-radius:7px}.box small{color:var(--mut);font-size:8px;display:block}.box strong{font-size:11px;display:block;margin-top:6px}.form{padding:12px;border-top:1px solid var(--line)}label{display:block;color:var(--mut);font-size:8px;margin:8px 0 4px}input{width:100%;height:38px;border:1px solid var(--line);background:#06131c;color:var(--txt);border-radius:7px;padding:0 9px}button{width:100%;height:40px;border:1px solid var(--cyan);color:var(--cyan);background:#09232c;border-radius:7px;margin-top:10px;cursor:pointer;font-weight:900}#map{height:100%;width:100%}.marker{width:24px;height:24px;border-radius:50%;background:var(--cyan);border:3px solid white;box-shadow:0 0 16px var(--cyan);display:grid;place-items:center;font-size:12px}@media(max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:390px 1fr}.side{border-right:0;border-bottom:1px solid var(--line)}}</style></head>
-<body><div class="app"><aside class="side"><div class="brand">TERRITORIA · GPS TEST</div><section class="card"><div class="head"><div class="car">🚙</div><div><div class="name">MÉGANE</div><div class="sub">ACTIVO MÓVIL · MOTO TAG</div></div><div class="status">● GPS</div></div><div class="info"><div class="box"><small>ESTADO</small><strong id="estado">SIN POSICIÓN</strong></div><div class="box"><small>ÚLTIMA SEÑAL</small><strong id="ultima">—</strong></div><div class="box"><small>ZONA</small><strong>MENDOZA</strong></div><div class="box"><small>FUENTE</small><strong>FIND HUB</strong></div></div><div class="form"><label>LATITUD</label><input id="lat" type="number" step="any" placeholder="Pegá la latitud"><label>LONGITUD</label><input id="lon" type="number" step="any" placeholder="Pegá la longitud"><label>FECHA / HORA</label><input id="fecha" type="text" placeholder="Última detección"><button onclick="actualizar()">◎ ACTUALIZAR POSICIÓN</button><button onclick="centrar()">⌖ CENTRAR VEHÍCULO</button></div></section></aside><main id="map"></main></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>const map=L.map('map').setView([-32.95,-68.85],11);const calles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);const satelite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19});L.control.layers({'Mapa':calles,'Satelital':satelite}).addTo(map);let marker=null,ultimaPosicion=null;const icon=L.divIcon({className:'',html:'<div class="marker">🚙</div>',iconSize:[24,24],iconAnchor:[12,12]});function actualizar(){const lat=Number(document.getElementById('lat').value),lon=Number(document.getElementById('lon').value),fecha=document.getElementById('fecha').value||'Sin fecha';if(!Number.isFinite(lat)||!Number.isFinite(lon)){alert('Pegá una latitud y longitud válidas.');return}ultimaPosicion=[lat,lon];if(marker)map.removeLayer(marker);marker=L.marker(ultimaPosicion,{icon}).addTo(map).bindPopup('<b>MÉGANE</b><br>Moto Tag · última posición conocida<br>Última señal: '+fecha).openPopup();document.getElementById('estado').textContent='● LOCALIZADO';document.getElementById('estado').style.color='#31d67b';document.getElementById('ultima').textContent=fecha;map.setView(ultimaPosicion,14)}function centrar(){if(!ultimaPosicion){alert('Primero cargá una posición.');return}map.setView(ultimaPosicion,15);marker.openPopup()}</script></body></html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Territoria · Prueba Moto Tag</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      --bg: #050d14;
+      --panel: #07151f;
+      --line: #18394b;
+      --cyan: #24d6d0;
+      --green: #31d67b;
+      --amber: #f4b544;
+      --txt: #e8f4f8;
+      --mut: #7895a7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--txt);
+      font-family: Arial, sans-serif;
+    }
+    .app {
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+    }
+    .side {
+      padding: 14px;
+      background: #06111a;
+      border-right: 1px solid var(--line);
+      overflow: auto;
+    }
+    .brand {
+      color: var(--cyan);
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: .1em;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .head {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .car {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      background: #0b2633;
+      border-radius: 9px;
+      font-size: 24px;
+    }
+    .name {
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .sub {
+      color: var(--mut);
+      font-size: 8px;
+      margin-top: 4px;
+      letter-spacing: .04em;
+    }
+    .status {
+      color: var(--amber);
+      font-size: 9px;
+      font-weight: 900;
+    }
+    .status.ok {
+      color: var(--green);
+    }
+    .info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      padding: 12px;
+    }
+    .box {
+      padding: 10px;
+      background: #06131c;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+    .box small {
+      color: var(--mut);
+      font-size: 8px;
+      display: block;
+    }
+    .box strong {
+      font-size: 11px;
+      display: block;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+    .form {
+      padding: 12px;
+      border-top: 1px solid var(--line);
+    }
+    label {
+      display: block;
+      color: var(--mut);
+      font-size: 8px;
+      margin: 8px 0 4px;
+      letter-spacing: .05em;
+    }
+    input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--line);
+      background: #06131c;
+      color: var(--txt);
+      border-radius: 7px;
+      padding: 0 9px;
+    }
+    button {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      background: #09232c;
+      border-radius: 7px;
+      margin-top: 8px;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 11px;
+    }
+    button:hover {
+      background: #0e3340;
+    }
+    button.sec {
+      border-color: var(--line);
+      color: var(--mut);
+      background: #06131c;
+    }
+    .hist {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--line);
+    }
+    .hist-item {
+      font-size: 11px;
+      padding: 6px 8px;
+      margin-top: 6px;
+      border-radius: 6px;
+      background: #06131c;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hist-item span {
+      color: var(--mut);
+      font-size: 10px;
+    }
+    #map {
+      height: 100%;
+      width: 100%;
+      background: #07131c;
+    }
+    .marker {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 3px solid #fff;
+      box-shadow: 0 0 16px var(--cyan);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .leaflet-control-layers {
+      background: #07151f !important;
+      color: #e8f4f8 !important;
+      border: 1px solid #18394b !important;
+      border-radius: 8px !important;
+    }
+    @media (max-width: 760px) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: 420px 1fr;
+      }
+      .side {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">TERRITORIA · GPS TEST</div>
+      <section class="card">
+        <div class="head">
+          <div class="car">🚙</div>
+          <div>
+            <div class="name">MÉGANE</div>
+            <div class="sub">ACTIVO MÓVIL · MOTO TAG</div>
+          </div>
+          <div id="badge" class="status">● ESPERA</div>
+        </div>
+
+        <div class="info">
+          <div class="box"><small>ESTADO</small><strong id="estado">SIN POSICIÓN</strong></div>
+          <div class="box"><small>ÚLTIMA SEÑAL</small><strong id="ultima">—</strong></div>
+          <div class="box"><small>ZONA</small><strong>MENDOZA</strong></div>
+          <div class="box"><small>FUENTE</small><strong>FIND HUB</strong></div>
+        </div>
+
+        <div class="form">
+          <label>LATITUD (O PEGÁ "LAT, LON")</label>
+          <input id="lat" type="text" placeholder="Ej: -32.8895 o -32.8895, -68.8458">
+
+          <label>LONGITUD</label>
+          <input id="lon" type="text" placeholder="Ej: -68.8458">
+
+          <label>FECHA / HORA (OPCIONAL)</label>
+          <input id="fecha" type="text" placeholder="Vacío = hora actual">
+
+          <button onclick="actualizar()">◎ ACTUALIZAR POSICIÓN</button>
+          <button class="sec" onclick="centrar()">⌖ CENTRAR VEHÍCULO</button>
+          <button class="sec" onclick="cargarDemo()">★ PROBAR PUNTO EN MENDOZA</button>
+          <button class="sec" onclick="limpiar()">✕ LIMPIAR RECORRIDO</button>
+        </div>
+
+        <div class="hist">
+          <label style="margin-top:0">HISTORIAL DE POSICIONES</label>
+          <div id="lista-hist"></div>
+        </div>
+      </section>
+    </aside>
+    <main id="map"></main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const STORAGE_KEY = 'territoria_mototag_megane_v1';
+    const map = L.map('map').setView([-32.92, -68.85], 12);
+
+    const oscuro = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap © CARTO'
+    }).addTo(map);
+
+    const calles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    });
+
+    const satelite = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 19, attribution: '© Esri' }
+    );
+
+    L.control.layers(
+      { 'SCADA Oscuro': oscuro, 'Calles': calles, 'Satelital': satelite },
+      null,
+      { collapsed: false }
+    ).addTo(map);
+
+    const icon = L.divIcon({
+      className: '',
+      html: '<div class="marker">🚙</div>',
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
+    });
+
+    let marker = null;
+    let polyline = null;
+    let historial = cargarHistorial();
+
+    document.getElementById('lat').addEventListener('paste', (e) => {
+      const txt = (e.clipboardData || window.clipboardData).getData('text').trim();
+      const partes = txt.split(/[\s,;]+/).map(Number).filter(Number.isFinite);
+      if (partes.length >= 2) {
+        e.preventDefault();
+        document.getElementById('lat').value = partes[0];
+        document.getElementById('lon').value = partes[1];
+      }
+    });
+
+    function cargarHistorial() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function guardarHistorial() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(historial));
+    }
+
+    function ahoraTexto() {
+      return new Date().toLocaleString('es-AR', { hour12: false });
+    }
+
+    function renderizar(centrarMapa = false) {
+      if (marker) map.removeLayer(marker);
+      if (polyline) map.removeLayer(polyline);
+
+      const listaEl = document.getElementById('lista-hist');
+      listaEl.innerHTML = '';
+
+      if (!historial.length) {
+        document.getElementById('estado').textContent = 'SIN POSICIÓN';
+        document.getElementById('estado').style.color = '#e8f4f8';
+        document.getElementById('ultima').textContent = '—';
+        document.getElementById('badge').textContent = '● ESPERA';
+        document.getElementById('badge').classList.remove('ok');
+        listaEl.innerHTML = '<div style="color:var(--mut);font-size:11px;margin-top:6px;">Sin registros guardados.</div>';
+        return;
+      }
+
+      const coords = historial.map(p => [p.lat, p.lon]);
+      polyline = L.polyline(coords, { color: '#24d6d0', weight: 3, opacity: 0.85 }).addTo(map);
+
+      const ultimo = historial[historial.length - 1];
+      const pos = [ultimo.lat, ultimo.lon];
+
+      marker = L.marker(pos, { icon })
+        .addTo(map)
+        .bindPopup(
+          `<b>MÉGANE</b><br>Moto Tag · ${ultimo.lat.toFixed(5)}, ${ultimo.lon.toFixed(5)}<br>Última señal: ${ultimo.fecha}`
+        );
+
+      document.getElementById('estado').textContent = '● LOCALIZADO';
+      document.getElementById('estado').style.color = '#31d67b';
+      document.getElementById('ultima').textContent = ultimo.fecha;
+      document.getElementById('badge').textContent = '● GPS OK';
+      document.getElementById('badge').classList.add('ok');
+
+      [...historial].reverse().slice(0, 6).forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'hist-item';
+        div.innerHTML = `<strong>${item.lat.toFixed(4)}, ${item.lon.toFixed(4)}</strong><span>${item.fecha}</span>`;
+        div.onclick = () => {
+          map.setView([item.lat, item.lon], 16);
+          marker.setLatLng([item.lat, item.lon]).openPopup();
+        };
+        listaEl.appendChild(div);
+      });
+
+      if (centrarMapa) {
+        map.setView(pos, 15);
+        marker.openPopup();
+      }
+    }
+
+    function actualizar() {
+      let latRaw = document.getElementById('lat').value.trim();
+      let lonRaw = document.getElementById('lon').value.trim();
+
+      if (!lonRaw && latRaw.includes(',')) {
+        const partes = latRaw.split(',').map(s => s.trim());
+        if (partes.length === 2) {
+          latRaw = partes[0];
+          lonRaw = partes[1];
+          document.getElementById('lat').value = latRaw;
+          document.getElementById('lon').value = lonRaw;
+        }
+      }
+
+      if (latRaw === '' || lonRaw === '') {
+        alert('Ingresá una latitud y longitud antes de actualizar.');
+        return;
+      }
+
+      const lat = Number(latRaw);
+      const lon = Number(lonRaw);
+      const fecha = document.getElementById('fecha').value.trim() || ahoraTexto();
+
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+        alert('Coordenadas inválidas. Ejemplo para Mendoza: -32.8895 y -68.8458');
+        return;
+      }
+
+      historial.push({ lat, lon, fecha });
+      guardarHistorial();
+      renderizar(true);
+    }
+
+    function centrar() {
+      if (!historial.length) {
+        alert('Primero cargá una posición válida.');
+        return;
+      }
+      const ultimo = historial[historial.length - 1];
+      map.setView([ultimo.lat, ultimo.lon], 16);
+      if (marker) marker.openPopup();
+    }
+
+    function cargarDemo() {
+      document.getElementById('lat').value = '-32.8895';
+      document.getElementById('lon').value = '-68.8458';
+      document.getElementById('fecha').value = ahoraTexto();
+      actualizar();
+    }
+
+    function limpiar() {
+      historial = [];
+      guardarHistorial();
+      renderizar(false);
+    }
+
+    renderizar(historial.length > 0);
+  </script>
+</body>
+</html>
